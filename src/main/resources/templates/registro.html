@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Crear Cuenta')}"></head>
+<body class="bg-light">
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-5 flex-grow-1 d-flex align-items-center justify-content-center">
+    <div class="card card-ajt border-0 p-4 p-md-5 w-100" style="max-width: 620px;">
+      <div class="text-center mb-4">
+        <h1 class="h4 fw-bold text-ajt-primary mb-1">Crear Cuenta de Cliente</h1>
+        <p class="text-muted small mb-0">Regístrate para reservar paquetes turísticos y gestionar tus pagos</p>
+      </div>
+
+      <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+      <form th:action="@{/registro}" method="post" class="row g-3">
+        <div class="col-md-6">
+          <label for="nombres" class="form-label fw-semibold small">Nombres</label>
+          <input type="text" id="nombres" name="nombres" class="form-control" required maxlength="100">
+        </div>
+        <div class="col-md-6">
+          <label for="apellidos" class="form-label fw-semibold small">Apellidos</label>
+          <input type="text" id="apellidos" name="apellidos" class="form-control" required maxlength="100">
+        </div>
+
+        <div class="col-md-4">
+          <label for="tipoDocumento" class="form-label fw-semibold small">Tipo Doc.</label>
+          <select id="tipoDocumento" name="tipoDocumento" class="form-select" required>
+            <option th:each="t : ${tiposDocumento}" th:value="${t}" th:text="${t}">DNI</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="numeroDocumento" class="form-label fw-semibold small">N.º Documento</label>
+          <input type="text" id="numeroDocumento" name="numeroDocumento" class="form-control" required maxlength="20">
+        </div>
+        <div class="col-md-4">
+          <label for="fechaNacimiento" class="form-label fw-semibold small">Fecha Nacimiento</label>
+          <input type="date" id="fechaNacimiento" name="fechaNacimiento" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+          <label for="telefono" class="form-label fw-semibold small">Teléfono</label>
+          <input type="text" id="telefono" name="telefono" class="form-control" maxlength="20" placeholder="987654321">
+        </div>
+        <div class="col-md-6">
+          <label for="email" class="form-label fw-semibold small">Correo electrónico</label>
+          <input type="email" id="email" name="email" class="form-control" required maxlength="120">
+        </div>
+
+        <div class="col-12">
+          <label for="password" class="form-label fw-semibold small">Contraseña (mínimo 6 caracteres)</label>
+          <input type="password" id="password" name="password" class="form-control" required minlength="6">
+        </div>
+
+        <div class="col-12 mt-3">
+          <button type="submit" class="btn btn-ajt-accent btn-lg w-100 rounded-pill fw-bold">
+            <i class="bi bi-person-plus me-1"></i> Registrarme
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center small text-muted mt-3">
+        ¿Ya tienes cuenta?
+        <a th:href="@{/login}" class="fw-semibold text-ajt-primary text-decoration-none">Inicia sesión</a>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

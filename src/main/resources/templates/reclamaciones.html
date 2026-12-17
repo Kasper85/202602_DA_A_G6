@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Libro de Reclamaciones')}"></head>
+<body class="bg-light">
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold text-ajt-primary mb-1">Libro de Reclamaciones Virtual</h1>
+      <p class="text-muted small mb-0">Registra tu reclamo o queja y consulta el estado de respuesta</p>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card card-ajt border-0 bg-white p-4">
+          <h2 class="h5 fw-bold text-ajt-primary mb-3">Registrar Reclamo o Queja</h2>
+          <form th:action="@{/reclamaciones/guardar}" method="post">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Tipo</label>
+              <div class="d-flex gap-3">
+                <div class="form-check" th:each="t, tStat : ${tipos}">
+                  <input class="form-check-input" type="radio" name="tipo" th:id="${'tipo_' + t}" th:value="${t}"
+                         th:checked="${tStat.first}" required>
+                  <label class="form-check-label fw-semibold" th:for="${'tipo_' + t}" th:text="${t}">RECLAMO</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="idReserva" class="form-label fw-semibold small">Reserva relacionada (opcional)</label>
+              <select id="idReserva" name="idReserva" class="form-select">
+                <option value="">Ninguna / Consulta general</option>
+                <option th:each="r : ${reservas}" th:value="${r.idReserva}"
+                        th:text="${r.codigo + ' (' + @fmt.moneda(r.montoTotal) + ' - ' + r.estado + ')'}">AJT-100001</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="descripcion" class="form-label fw-semibold small">Descripción del hecho</label>
+              <textarea id="descripcion" name="descripcion" class="form-control" rows="3" required
+                        placeholder="Describe detalladamente lo ocurrido..."></textarea>
+            </div>
+
+            <div class="mb-4">
+              <label for="pedido" class="form-label fw-semibold small">Pedido del consumidor (opcional)</label>
+              <textarea id="pedido" name="pedido" class="form-control" rows="2"
+                        placeholder="¿Qué solución solicitas?"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-ajt-primary btn-lg w-100 rounded-pill fw-semibold">
+              <i class="bi bi-send me-1"></i> Enviar Reclamación
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card card-ajt border-0 bg-white">
+          <div class="card-header bg-white border-bottom py-3">
+            <h2 class="h5 fw-bold text-ajt-primary mb-0">Mis Reclamaciones</h2>
+          </div>
+          <div class="card-body">
+            <div th:if="${!#lists.isEmpty(reclamaciones)}" class="d-flex flex-column gap-3">
+              <div th:each="rec : ${reclamaciones}" class="p-3 border rounded-3 bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    <strong class="text-ajt-primary" th:text="${rec.codigo}">REC-100001</strong>
+                    <span class="badge bg-secondary ms-1" th:text="${rec.tipo}">QUEJA</span>
+                    <span class="badge bg-light text-dark border ms-1" th:if="${rec.reservaCodigo != null}"
+                          th:text="${'Reserva ' + rec.reservaCodigo}">AJT</span>
+                  </div>
+                  <span class="badge rounded-pill"
+                        th:classappend="${rec.estado == 'RESUELTO' ? 'bg-success' : (rec.estado == 'EN_PROCESO' ? 'bg-info text-dark' : 'bg-warning text-dark')}"
+                        th:text="${rec.estado}">NUEVO</span>
+                </div>
+                <p class="small mb-2" th:text="${rec.descripcion}">Descripción</p>
+                <div class="small text-muted mb-2" th:if="${rec.pedido != null}">
+                  <strong>Pedido:</strong> <span th:text="${rec.pedido}">Pedido</span>
+                </div>
+                <div class="p-2 bg-white border-start border-4 border-success rounded small" th:if="${rec.respuesta != null}">
+                  <strong class="text-success d-block">Respuesta de Viajes AJT:</strong>
+                  <span th:text="${rec.respuesta}">Respuesta</span>
+                  <div class="text-muted mt-1" style="font-size: 0.78rem;" th:if="${rec.fechaRespuesta != null}"
+                       th:text="${'Respondido el ' + @fmt.fechaHora(rec.fechaRespuesta)}">Fecha</div>
+                </div>
+              </div>
+            </div>
+            <p th:if="${#lists.isEmpty(reclamaciones)}" class="text-muted text-center py-4 mb-0">
+              No has registrado reclamaciones ni quejas todavía.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

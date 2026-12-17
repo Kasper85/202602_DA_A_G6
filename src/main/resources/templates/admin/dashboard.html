@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard Administrativo')}"></head>
+<body class="bg-light">
+  <div class="d-flex flex-column flex-lg-row min-vh-100">
+    <div th:replace="~{fragments/sidebar-admin :: sidebar('dashboard')}"></div>
+
+    <main class="flex-grow-1 p-3 p-md-4">
+      <div class="container-fluid">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-1">Dashboard Administrativo (JDBC)</h1>
+            <p class="text-muted small mb-0">Indicadores en tiempo real consultados con DashboardDAO (PreparedStatement)</p>
+          </div>
+          <a th:href="@{/servlet/ciudades}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-filetype-html me-1"></i> Servlet Ciudades
+          </a>
+        </div>
+
+        <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="card card-ajt border-0 bg-white p-3 h-100">
+              <div class="small text-muted fw-semibold">Ventas Validadas</div>
+              <div class="h3 fw-extrabold text-success mb-1" th:text="${@fmt.moneda(kpi.ventasValidadas)}">S/ 0.00</div>
+              <div class="small text-muted">Pagos pendientes: <strong th:text="${kpi.pagosPendientes}">0</strong></div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="card card-ajt border-0 bg-white p-3 h-100">
+              <div class="small text-muted fw-semibold">Reservas Totales</div>
+              <div class="h3 fw-extrabold text-ajt-primary mb-1" th:text="${kpi.totalReservas}">0</div>
+              <div class="small text-muted">
+                Pagadas: <strong class="text-success" th:text="${kpi.reservasPagadas}">0</strong> ·
+                Pendientes: <strong class="text-warning" th:text="${kpi.reservasPendientes}">0</strong>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="card card-ajt border-0 bg-white p-3 h-100">
+              <div class="small text-muted fw-semibold">Paquetes Activos</div>
+              <div class="h3 fw-extrabold text-info mb-1" th:text="${kpi.paquetesActivos}">0</div>
+              <div class="small text-muted">Disponibles en catálogo</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="card card-ajt border-0 bg-white p-3 h-100">
+              <div class="small text-muted fw-semibold">Reclamaciones Abiertas</div>
+              <div class="h3 fw-extrabold text-warning mb-1" th:text="${kpi.reclamacionesPendientes}">0</div>
+              <div class="small text-muted">En estado NUEVO / EN_PROCESO</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reservas Recientes -->
+        <div class="card card-ajt border-0 bg-white">
+          <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h6 fw-bold text-ajt-primary mb-0">Reservas Recientes</h2>
+            <a th:href="@{/admin/reservas}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Ver todas</a>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">Código</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Monto</th>
+                    <th class="pe-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="r : ${kpi.reservasRecientes}">
+                    <td class="ps-3">
+                      <a th:href="@{/admin/reservas/{c}(c=${r.codigo})}" class="fw-bold text-ajt-primary text-decoration-none"
+                         th:text="${r.codigo}">AJT-100001</a>
+                    </td>
+                    <td th:text="${r.clienteNombre}">Juan Pérez</td>
+                    <td class="small" th:text="${@fmt.fechaHora(r.fechaReserva)}">15/12/2026</td>
+                    <td class="fw-semibold" th:text="${@fmt.moneda(r.montoTotal)}">S/ 1,250.00</td>
+                    <td class="pe-3">
+                      <span class="badge rounded-pill"
+                            th:classappend="${r.estado == 'PAGADA' ? 'bg-success' : (r.estado == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                            th:text="${r.estado}">PENDIENTE</span>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(kpi.reservasRecientes)}">
+                    <td colspan="5" class="text-center text-muted py-4">No hay reservas recientes.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${paquete.nombre})}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/paquetes}">Catálogo</a></li>
+        <li class="breadcrumb-item active" th:text="${paquete.nombre}">Detalle</li>
+      </ol>
+    </nav>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card card-ajt border-0 overflow-hidden bg-white mb-4">
+          <img th:src="@{'/' + ${paquete.imagenUrl != null ? paquete.imagenUrl : 'assets/img/package-placeholder.svg'}}"
+               th:alt="${paquete.nombre}" class="w-100" style="max-height: 360px; object-fit: cover;">
+          <div class="card-body p-4">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <span class="badge bg-primary bg-opacity-10 text-ajt-primary" th:text="${paquete.ambito}">NACIONAL</span>
+              <span class="badge" th:classappend="${paquete.estado.name() == 'DISPONIBLE' ? 'bg-success' : 'bg-danger'}" th:text="${paquete.estado}">DISPONIBLE</span>
+              <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1"></i><span th:text="${paquete.ciudadDestino.nombre + ', ' + paquete.ciudadDestino.pais}">Cusco</span></span>
+            </div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-3" th:text="${paquete.nombre}">Nombre</h1>
+            <p class="text-muted mb-0" th:text="${paquete.descripcion}">Descripción</p>
+          </div>
+        </div>
+
+        <!-- Itinerario de Transporte -->
+        <div class="card card-ajt border-0 bg-white mb-4">
+          <div class="card-header bg-white border-bottom py-3">
+            <h2 class="h5 fw-bold text-ajt-primary mb-0"><i class="bi bi-airplane me-2"></i>Itinerario de Transporte</h2>
+          </div>
+          <div class="card-body">
+            <div th:if="${!#lists.isEmpty(tramos)}" class="d-flex flex-column gap-3">
+              <div th:each="t : ${tramos}" class="p-3 border rounded-3 bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                  <span class="badge bg-ajt-primary" th:text="${t.orden + '. ' + t.tramo}">1. IDA</span>
+                  <span class="small fw-semibold text-muted" th:text="${t.transporte.obtenerResumenPrestador()}">Transporte</span>
+                </div>
+                <div class="fw-bold">
+                  <span th:text="${t.ciudadOrigen.nombre}">Lima</span>
+                  <i class="bi bi-arrow-right mx-2 text-primary"></i>
+                  <span th:text="${t.ciudadDestino.nombre}">Cusco</span>
+                  <span class="badge bg-white text-dark border ms-2" th:if="${t.codigoServicio != null}" th:text="${t.codigoServicio}">LA-2015</span>
+                </div>
+                <div class="small text-muted mt-1">
+                  Salida: <strong th:text="${@fmt.fechaHora(t.fechaHoraSalida)}">10/02/2027 07:00</strong> ·
+                  Llegada: <strong th:text="${@fmt.fechaHora(t.fechaHoraLlegada)}">10/02/2027 08:20</strong>
+                </div>
+              </div>
+            </div>
+            <p th:if="${#lists.isEmpty(tramos)}" class="text-muted mb-0 small">Itinerario de transporte por confirmar.</p>
+          </div>
+        </div>
+
+        <!-- Hospedajes Incluidos -->
+        <div class="card card-ajt border-0 bg-white">
+          <div class="card-header bg-white border-bottom py-3">
+            <h2 class="h5 fw-bold text-ajt-primary mb-0"><i class="bi bi-building me-2"></i>Hospedajes Incluidos</h2>
+          </div>
+          <div class="card-body">
+            <div th:if="${!#lists.isEmpty(hospedajes)}" class="d-flex flex-column gap-3">
+              <div th:each="h : ${hospedajes}" class="p-3 border rounded-3 bg-light">
+                <div class="fw-bold text-ajt-primary" th:text="${h.hospedaje.obtenerResumenPrestador()}">Hospedaje</div>
+                <div class="small text-muted mt-1">
+                  Check-in: <strong th:text="${@fmt.fecha(h.fechaCheckin)}">10/02/2027</strong> ·
+                  Check-out: <strong th:text="${@fmt.fecha(h.fechaCheckout)}">15/02/2027</strong> ·
+                  Habitación: <strong th:text="${h.tipoHabitacion}">DOBLE</strong> ·
+                  Régimen: <strong th:text="${h.regimen}">DESAYUNO</strong>
+                </div>
+              </div>
+            </div>
+            <p th:if="${#lists.isEmpty(hospedajes)}" class="text-muted mb-0 small">Sin hospedajes asignados todavía.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Reserva -->
+      <div class="col-lg-4">
+        <div class="card card-ajt border-0 bg-white p-4 sticky-top" style="top: 84px;">
+          <span class="small text-muted">Precio por adulto</span>
+          <div class="display-6 fw-extrabold text-ajt-primary mb-3" th:text="${@fmt.moneda(paquete.precio)}">S/ 1,250.00</div>
+
+          <ul class="list-unstyled small d-flex flex-column gap-2 mb-4">
+            <li><i class="bi bi-calendar-check text-primary me-2"></i>Salida: <strong th:text="${@fmt.fecha(paquete.fechaSalida)}">10/02/2027</strong></li>
+            <li><i class="bi bi-calendar-x text-primary me-2"></i>Retorno: <strong th:text="${@fmt.fecha(paquete.fechaRetorno)}">15/02/2027</strong></li>
+            <li><i class="bi bi-people text-primary me-2"></i>Cupos disponibles: <strong th:text="${paquete.cuposDisponibles + ' / ' + paquete.cupoTotal}">22 / 25</strong></li>
+            <li><i class="bi bi-info-circle text-primary me-2"></i>Menores de 2 años:
+              <strong th:text="${paquete.ambito.name() == 'NACIONAL' ? 'Gratis (0%)' : '70% de tarifa'}">Gratis</strong>
+            </li>
+          </ul>
+
+          <form th:if="${paquete.estado.name() == 'DISPONIBLE' and paquete.cuposDisponibles > 0}"
+                th:action="@{/carrito/agregar/{id}(id=${paquete.idPaquete})}" method="post" class="d-grid gap-2">
+            <button type="submit" class="btn btn-ajt-accent btn-lg rounded-pill fw-bold">
+              <i class="bi bi-cart-plus me-1"></i> Agregar a mi reserva
+            </button>
+          </form>
+
+          <div th:if="${paquete.estado.name() != 'DISPONIBLE' or paquete.cuposDisponibles == 0}" class="alert alert-warning mb-0 small text-center">
+            Este paquete no tiene cupos disponibles actualmente.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

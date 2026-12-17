@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Pasajeros y Confirmación')}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1"
+        th:attr="data-edad-limite=${edadLimite}, data-pct-nac=${pctNacional}, data-pct-int=${pctInternacional}">
+    <div class="mb-4">
+      <h1 class="h3 fw-bold text-ajt-primary mb-1">Pasajeros y Confirmación de Reserva</h1>
+      <p class="text-muted small mb-0">
+        Regla de menores de <span th:text="${edadLimite}">2</span> años:
+        Nacional <strong th:text="${pctNacional + '%'}">0%</strong> ·
+        Internacional <strong th:text="${pctInternacional + '%'}">70%</strong> de la tarifa adulto.
+      </p>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <form th:action="@{/reservas/nueva}" th:object="${reservaForm}" method="post" id="formReserva">
+      <div class="d-flex flex-column gap-4 mb-4">
+        <div th:each="paq, pStat : ${paquetes}"
+             class="card card-ajt border-0 bg-white paquete-card"
+             th:attr="data-pkg-idx=${pStat.index}, data-precio=${paq.precio}, data-ambito=${paq.ambito.name()}, data-salida=${paq.fechaSalida}">
+          <input type="hidden" th:name="|items[${pStat.index}].idPaquete|" th:value="${paq.idPaquete}">
+
+          <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span class="badge bg-primary bg-opacity-10 text-ajt-primary me-2" th:text="${paq.ambito}">NACIONAL</span>
+              <strong class="text-ajt-primary" th:text="${paq.nombre}">Paquete</strong>
+              <span class="small text-muted ms-2" th:text="${'Salida: ' + @fmt.fecha(paq.fechaSalida) + ' · Cupos: ' + paq.cuposDisponibles}">Info</span>
+            </div>
+            <div class="fw-bold text-ajt-primary">
+              Adulto: <span th:text="${@fmt.moneda(paq.precio)}">S/ 1,250.00</span> ·
+              Subtotal: <span class="pkg-subtotal" th:text="${@fmt.moneda(paq.precio)}">S/ 1,250.00</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="pasajeros-container d-flex flex-column gap-3">
+              <div th:each="pas, jStat : ${reservaForm.items[pStat.index].pasajeros}"
+                   class="pasajero-row p-3 border rounded-3 bg-light" th:attr="data-pas-idx=${jStat.index}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-bold text-ajt-primary pasajero-titulo" th:text="${'Pasajero #' + (jStat.index + 1)}">Pasajero #1</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary pasajero-tarifa">Calculando...</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-quitar-pasajero"
+                            th:if="${jStat.index > 0}">Quitar</button>
+                  </div>
+                </div>
+                <div class="row g-2">
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Tipo Doc.</label>
+                    <select th:name="|items[${pStat.index}].pasajeros[${jStat.index}].tipoDocumento|" class="form-select form-select-sm" required>
+                      <option th:each="td : ${tiposDocumento}" th:value="${td}" th:text="${td}"
+                              th:selected="${pas.tipoDocumento == td}">DNI</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">N.º Doc.</label>
+                    <input type="text" th:name="|items[${pStat.index}].pasajeros[${jStat.index}].numeroDocumento|"
+                           th:value="${pas.numeroDocumento}" class="form-control form-control-sm" required maxlength="20">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Nombres</label>
+                    <input type="text" th:name="|items[${pStat.index}].pasajeros[${jStat.index}].nombres|"
+                           th:value="${pas.nombres}" class="form-control form-control-sm" required maxlength="100">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Apellidos</label>
+                    <input type="text" th:name="|items[${pStat.index}].pasajeros[${jStat.index}].apellidos|"
+                           th:value="${pas.apellidos}" class="form-control form-control-sm" required maxlength="100">
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Nacimiento</label>
+                    <input type="date" th:name="|items[${pStat.index}].pasajeros[${jStat.index}].fechaNacimiento|"
+                           th:value="${pas.fechaNacimiento}" class="form-control form-control-sm fecha-nac" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill btn-agregar-pasajero">
+                <i class="bi bi-person-plus me-1"></i> Agregar Pasajero a este Paquete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-ajt border-0 bg-white p-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-7">
+            <label for="observaciones" class="form-label fw-semibold small">Observaciones (opcional)</label>
+            <input type="text" id="observaciones" th:field="*{observaciones}" class="form-control" maxlength="300"
+                   placeholder="Ej. Preferencia de asientos juntos o solicitud especial">
+          </div>
+          <div class="col-md-5 text-md-end">
+            <div class="small text-muted">Total Estimado de la Reserva</div>
+            <div class="h3 fw-extrabold text-ajt-primary mb-2" id="totalReserva">S/ 0.00</div>
+            <button type="submit" class="btn btn-ajt-accent btn-lg rounded-pill px-4 fw-bold">
+              <i class="bi bi-check-circle me-1"></i> Confirmar Reserva
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+  <script>
+    (function () {
+      const main = document.querySelector('main');
+      const edadLimite = parseInt(main.dataset.edadLimite || '2', 10);
+      const pctNac = parseInt(main.dataset.pctNac || '0', 10);
+      const pctInt = parseInt(main.dataset.pctInt || '70', 10);
+
+      function fmtSoles(n) {
+        return 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function calcularEdad(fechaNacStr, fechaSalidaStr) {
+        if (!fechaNacStr || !fechaSalidaStr) return 99;
+        const nac = new Date(fechaNacStr + 'T00:00:00');
+        const sal = new Date(fechaSalidaStr + 'T00:00:00');
+        let edad = sal.getFullYear() - nac.getFullYear();
+        const m = sal.getMonth() - nac.getMonth();
+        if (m < 0 || (m === 0 && sal.getDate() < nac.getDate())) edad--;
+        return edad;
+      }
+
+      function recalcular() {
+        let totalGeneral = 0;
+        document.querySelectorAll('.paquete-card').forEach(card => {
+          const precio = parseFloat(card.dataset.precio || '0');
+          const ambito = card.dataset.ambito;
+          const salida = card.dataset.salida;
+          let subtotal = 0;
+
+          card.querySelectorAll('.pasajero-row').forEach((row, idx) => {
+            const pIdx = card.dataset.pkgIdx;
+            row.querySelector('.pasajero-titulo').textContent = 'Pasajero #' + (idx + 1);
+            row.querySelectorAll('input, select').forEach(el => {
+              const name = el.getAttribute('name');
+              if (name) {
+                el.setAttribute('name', name.replace(/items\[\d+\]\.pasajeros\[\d+\]/, `items[${pIdx}].pasajeros[${idx}]`));
+              }
+            });
+            const fechaNac = row.querySelector('.fecha-nac').value;
+            const edad = calcularEdad(fechaNac, salida);
+            const esMenor = edad < edadLimite;
+            let aplicado = precio;
+            const badge = row.querySelector('.pasajero-tarifa');
+            if (esMenor) {
+              const pct = ambito === 'NACIONAL' ? pctNac : pctInt;
+              aplicado = Math.round((precio * pct / 100) * 100) / 100;
+              badge.className = 'badge bg-info text-dark pasajero-tarifa';
+              badge.textContent = `Infante (<${edadLimite}a, ${pct}%): ${fmtSoles(aplicado)}`;
+            } else {
+              badge.className = 'badge bg-primary bg-opacity-10 text-ajt-primary pasajero-tarifa';
+              badge.textContent = `Adulto (100%): ${fmtSoles(aplicado)}`;
+            }
+            subtotal += aplicado;
+          });
+
+          card.querySelector('.pkg-subtotal').textContent = fmtSoles(subtotal);
+          totalGeneral += subtotal;
+        });
+        document.getElementById('totalReserva').textContent = fmtSoles(totalGeneral);
+      }
+
+      document.addEventListener('change', function (e) {
+        if (e.target.classList.contains('fecha-nac')) recalcular();
+      });
+
+      document.querySelectorAll('.btn-agregar-pasajero').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const card = btn.closest('.paquete-card');
+          const container = card.querySelector('.pasajeros-container');
+          const first = container.querySelector('.pasajero-row');
+          const clone = first.cloneNode(true);
+          clone.querySelectorAll('input').forEach(inp => inp.value = '');
+          const headerRight = clone.querySelector('.d-flex.align-items-center.gap-2');
+          if (!clone.querySelector('.btn-quitar-pasajero')) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-sm btn-outline-danger btn-quitar-pasajero';
+            delBtn.textContent = 'Quitar';
+            headerRight.appendChild(delBtn);
+          }
+          container.appendChild(clone);
+          recalcular();
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('btn-quitar-pasajero')) {
+          e.target.closest('.pasajero-row').remove();
+          recalcular();
+        }
+      });
+
+      recalcular();
+    })();
+  </script>
+</body>
+</html>
