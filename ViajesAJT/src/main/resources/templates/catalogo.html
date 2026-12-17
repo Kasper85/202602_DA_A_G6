@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Catálogo de Paquetes')}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold text-ajt-primary mb-1">Catálogo de Paquetes Turísticos</h1>
+        <p class="text-muted small mb-0">Explora nuestros destinos nacionales e internacionales</p>
+      </div>
+      <span class="badge bg-primary bg-opacity-10 text-ajt-primary px-3 py-2 rounded-pill"
+            th:text="${pagina.totalElements + ' paquete(s) encontrados'}">0 paquetes</span>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <!-- Filtros -->
+    <div class="card card-ajt border-0 p-3 p-md-4 mb-4 bg-white">
+      <form th:action="@{/paquetes}" method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Buscar</label>
+          <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Nombre o ciudad...">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-muted mb-1">Destino</label>
+          <select name="ciudad" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
+                    th:text="${c.nombre}" th:selected="${ciudadSeleccionada == c.idCiudad}">Cusco</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-muted mb-1">Ámbito</label>
+          <select name="ambito" class="form-select">
+            <option value="TODOS">Todos</option>
+            <option value="NACIONAL" th:selected="${ambitoSeleccionado == 'NACIONAL'}">Nacional</option>
+            <option value="INTERNACIONAL" th:selected="${ambitoSeleccionado == 'INTERNACIONAL'}">Internacional</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-muted mb-1">Precio Máx. (S/)</label>
+          <input type="number" name="precioMax" th:value="${precioMax}" class="form-control" min="0" step="10" placeholder="Ej. 3000">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-muted mb-1">Ordenar por</label>
+          <select name="orden" class="form-select">
+            <option value="fecha" th:selected="${orden == 'fecha'}">Próxima salida</option>
+            <option value="precio_asc" th:selected="${orden == 'precio_asc'}">Menor precio</option>
+            <option value="precio_desc" th:selected="${orden == 'precio_desc'}">Mayor precio</option>
+          </select>
+        </div>
+        <div class="col-md-1 d-grid">
+          <button type="submit" class="btn btn-ajt-primary"><i class="bi bi-funnel"></i></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Resultados -->
+    <div class="row g-4" th:if="${!#lists.isEmpty(paquetes)}">
+      <div class="col-md-6 col-lg-4" th:each="p : ${paquetes}">
+        <div class="card card-ajt h-100 overflow-hidden bg-white">
+          <div class="position-relative">
+            <img th:src="@{'/' + ${p.imagenUrl != null ? p.imagenUrl : 'assets/img/package-placeholder.svg'}}"
+                 class="card-img-top" th:alt="${p.nombre}" style="height: 200px; object-fit: cover;">
+            <span class="position-absolute top-0 end-0 m-2 badge rounded-pill"
+                  th:classappend="${p.estado.name() == 'DISPONIBLE' ? 'bg-success' : 'bg-danger'}"
+                  th:text="${p.estado}">DISPONIBLE</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="badge bg-primary bg-opacity-10 text-ajt-primary" th:text="${p.ambito}">NACIONAL</span>
+              <span class="text-muted"><i class="bi bi-geo-alt me-1"></i><span th:text="${p.ciudadDestino.nombre}">Cusco</span></span>
+            </div>
+            <h2 class="h5 fw-bold mb-2" th:text="${p.nombre}">Nombre</h2>
+            <p class="text-muted small mb-3 flex-grow-1" th:text="${p.descripcion != null ? #strings.abbreviate(p.descripcion, 110) : ''}">Descripción</p>
+            <div class="small text-muted mb-3">
+              <div><i class="bi bi-calendar-event me-1"></i> Salida: <strong th:text="${@fmt.fecha(p.fechaSalida)}">10/02/2027</strong></div>
+              <div><i class="bi bi-people me-1"></i> Cupos disponibles: <strong th:text="${p.cuposDisponibles}">20</strong></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+              <div>
+                <span class="small text-muted d-block">Por adulto</span>
+                <strong class="fs-5 text-ajt-primary" th:text="${@fmt.moneda(p.precio)}">S/ 1,250.00</strong>
+              </div>
+              <a th:href="@{/paquetes/{id}(id=${p.idPaquete})}" class="btn btn-ajt-accent rounded-pill px-3 fw-semibold">
+                Ver Detalle
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-ajt p-5 text-center bg-white" th:if="${#lists.isEmpty(paquetes)}">
+      <i class="bi bi-search display-4 text-muted mb-3"></i>
+      <h5 class="fw-bold">No se encontraron paquetes</h5>
+      <p class="text-muted mb-3">Prueba limpiando los filtros para ver todas las salidas disponibles.</p>
+      <div><a th:href="@{/paquetes}" class="btn btn-outline-primary rounded-pill px-4">Ver todos</a></div>
+    </div>
+
+    <!-- Paginación simple -->
+    <nav th:if="${pagina.totalPages > 1}" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${pagina.first ? 'disabled' : ''}">
+          <a class="page-link" th:href="@{/paquetes(q=${q}, ciudad=${ciudadSeleccionada}, ambito=${ambitoSeleccionado}, precioMax=${precioMax}, orden=${orden}, page=${pagina.number - 1})}">Anterior</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}" th:classappend="${i == pagina.number ? 'active' : ''}">
+          <a class="page-link" th:text="${i + 1}" th:href="@{/paquetes(q=${q}, ciudad=${ciudadSeleccionada}, ambito=${ambitoSeleccionado}, precioMax=${precioMax}, orden=${orden}, page=${i})}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${pagina.last ? 'disabled' : ''}">
+          <a class="page-link" th:href="@{/paquetes(q=${q}, ciudad=${ciudadSeleccionada}, ambito=${ambitoSeleccionado}, precioMax=${precioMax}, orden=${orden}, page=${pagina.number + 1})}">Siguiente</a>
+        </li>
+      </ul>
+    </nav>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

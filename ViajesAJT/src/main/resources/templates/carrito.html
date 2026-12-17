@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mi Carrito de Reserva')}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold text-ajt-primary mb-1">Mi Carrito de Reserva</h1>
+        <p class="text-muted small mb-0">Puedes agrupar uno o varios paquetes en una sola reserva</p>
+      </div>
+      <a th:href="@{/paquetes}" class="btn btn-outline-primary rounded-pill px-3">
+        <i class="bi bi-plus-circle me-1"></i> Seguir explorando
+      </a>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <div th:if="${!#lists.isEmpty(paquetes)}" class="row g-4">
+      <div class="col-lg-8">
+        <div class="d-flex flex-column gap-3">
+          <div th:each="p : ${paquetes}" class="card card-ajt border-0 bg-white p-3">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+              <div>
+                <div class="d-flex gap-2 mb-1">
+                  <span class="badge bg-primary bg-opacity-10 text-ajt-primary" th:text="${p.ambito}">NACIONAL</span>
+                  <span class="small text-muted" th:text="${p.ciudadDestino.nombre}">Cusco</span>
+                </div>
+                <h2 class="h5 fw-bold mb-1" th:text="${p.nombre}">Nombre</h2>
+                <div class="small text-muted">
+                  Salida: <strong th:text="${@fmt.fecha(p.fechaSalida)}">10/02/2027</strong> ·
+                  Cupos: <strong th:text="${p.cuposDisponibles}">22</strong>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <div class="text-end">
+                  <span class="small text-muted d-block">Precio adulto</span>
+                  <strong class="fs-5 text-ajt-primary" th:text="${@fmt.moneda(p.precio)}">S/ 1,250.00</strong>
+                </div>
+                <form th:action="@{/carrito/quitar/{id}(id=${p.idPaquete})}" method="post">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                    <i class="bi bi-trash"></i> Quitar
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card card-ajt border-0 bg-white p-4">
+          <h2 class="h5 fw-bold text-ajt-primary mb-3">Resumen</h2>
+          <p class="small text-muted mb-3">
+            Paquetes seleccionados: <strong th:text="${#lists.size(paquetes)}">1</strong>
+          </p>
+          <p class="small text-muted mb-4">
+            En el siguiente paso ingresarás los pasajeros de cada paquete y verás el cálculo automático para menores de 2 años.
+          </p>
+          <a th:href="@{/reservas/nueva}" class="btn btn-ajt-accent btn-lg w-100 rounded-pill fw-bold">
+            Continuar a Pasajeros <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(paquetes)}" class="card card-ajt border-0 bg-white p-5 text-center">
+      <i class="bi bi-cart-x display-4 text-muted mb-3"></i>
+      <h2 class="h5 fw-bold">Tu carrito está vacío</h2>
+      <p class="text-muted mb-3">Agrega uno o más paquetes turísticos para iniciar tu reserva.</p>
+      <div><a th:href="@{/paquetes}" class="btn btn-ajt-primary rounded-pill px-4">Explorar Paquetes</a></div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

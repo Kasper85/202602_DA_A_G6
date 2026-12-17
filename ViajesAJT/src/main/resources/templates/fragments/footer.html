@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="mt-auto bg-ajt-dark text-white pt-5 pb-4">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img th:src="@{/assets/img/logo/AJT.png}" alt="Viajes AJT" style="width: 38px; height: 38px; object-fit: contain;" class="bg-white rounded-circle p-1">
+          <span class="fs-4 fw-bold text-white tracking-tight">Viajes <span class="text-warning">AJT</span></span>
+        </div>
+        <p class="text-light opacity-75 small">
+          Agencia de viajes y turismo comprometida en brindarte las mejores experiencias nacionales e internacionales con transporte, alojamiento y atención de primer nivel.
+        </p>
+      </div>
+
+      <div class="col-lg-2 col-md-6">
+        <h6 class="text-uppercase fw-bold text-warning mb-3">Navegación</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+          <li><a th:href="@{/}" class="text-light text-decoration-none opacity-75">Inicio</a></li>
+          <li><a th:href="@{/paquetes}" class="text-light text-decoration-none opacity-75">Paquetes Turísticos</a></li>
+          <li><a th:href="@{/reclamaciones}" class="text-light text-decoration-none opacity-75">Libro de Reclamaciones</a></li>
+          <li><a th:href="@{/reservas}" class="text-light text-decoration-none opacity-75">Mis Reservas</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-uppercase fw-bold text-warning mb-3">Medios de Pago</h6>
+        <p class="text-light opacity-75 small mb-2">Aceptamos transferencias y billeteras digitales autorizadas en Perú:</p>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="badge bg-warning text-dark px-3 py-2 fw-semibold"><i class="bi bi-phone me-1"></i> Yape</span>
+          <span class="badge bg-info text-dark px-3 py-2 fw-semibold"><i class="bi bi-lightning me-1"></i> Plin</span>
+          <span class="badge bg-light text-dark px-3 py-2 fw-semibold"><i class="bi bi-bank me-1"></i> Transferencia</span>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-uppercase fw-bold text-warning mb-3">Atención al Cliente</h6>
+        <ul class="list-unstyled small text-light opacity-75 d-flex flex-column gap-2 mb-0">
+          <li><i class="bi bi-geo-alt-fill text-warning me-2"></i> Chiclayo, Lambayeque - Perú</li>
+          <li><i class="bi bi-telephone-fill text-warning me-2"></i> +51 987 654 321</li>
+          <li><i class="bi bi-envelope-fill text-warning me-2"></i> contacto@viajesajt.pe</li>
+          <li><i class="bi bi-clock-fill text-warning me-2"></i> Lun - Sáb: 9:00 AM - 7:00 PM</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="border-secondary opacity-25">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-light opacity-75">
+      <div>&copy; 2026 <strong>Viajes AJT S.A.C.</strong> Todos los derechos reservados.</div>
+      <div>Producto Académico Final — <strong>Desarrollo de Aplicaciones</strong> (USS)</div>
+    </div>
+  </div>
+  <script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</footer>
+</body>
+</html>
