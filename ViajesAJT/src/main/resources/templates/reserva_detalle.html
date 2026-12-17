@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${'Reserva ' + reserva.codigo})}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold text-ajt-primary mb-1" th:text="${'Reserva ' + reserva.codigo}">Reserva AJT-100001</h1>
+        <p class="text-muted small mb-0">
+          Registrada el <span th:text="${@fmt.fechaHora(reserva.fechaReserva)}">15/12/2026</span> ·
+          Expira el <span th:text="${@fmt.fechaHora(reserva.fechaExpiracion)}">17/12/2026</span>
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge rounded-pill px-3 py-2 fs-6"
+              th:classappend="${reserva.estado.name() == 'PAGADA' ? 'bg-success' : (reserva.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary')}"
+              th:text="${reserva.estado}">PENDIENTE</span>
+        <a th:if="${reserva.estado.name() == 'PENDIENTE'}" th:href="@{/pagos/nuevo/{codigo}(codigo=${reserva.codigo})}"
+           class="btn btn-ajt-accent rounded-pill px-4 fw-bold">
+          <i class="bi bi-credit-card me-1"></i> Registrar Pago
+        </a>
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="d-flex flex-column gap-4">
+          <div th:each="det : ${reserva.detalles}" class="card card-ajt border-0 bg-white">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <span class="badge bg-primary bg-opacity-10 text-ajt-primary me-2" th:text="${det.paquete.ambito}">NACIONAL</span>
+                <strong class="text-ajt-primary" th:text="${det.paquete.nombre}">Paquete</strong>
+              </div>
+              <span class="fw-bold text-ajt-primary">Subtotal: <span th:text="${@fmt.moneda(det.subtotal)}">S/ 1,250.00</span></span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">Pasajero</th>
+                      <th>Documento</th>
+                      <th>Tarifa</th>
+                      <th class="text-end pe-3">Precio Aplicado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="rp : ${det.pasajeros}">
+                      <td class="ps-3 fw-semibold" th:text="${rp.persona.nombreCompleto}">Juan Pérez</td>
+                      <td th:text="${rp.persona.tipoDocumento + ' ' + rp.persona.numeroDocumento}">DNI 72345678</td>
+                      <td>
+                        <span th:if="${rp.esMenor2}" class="badge bg-info text-dark">Menor de 2 años</span>
+                        <span th:if="${!rp.esMenor2}" class="badge bg-light text-dark border">Adulto</span>
+                      </td>
+                      <td class="text-end pe-3 fw-semibold" th:text="${@fmt.moneda(rp.precioAplicado)}">S/ 1,250.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card card-ajt border-0 bg-white p-4 mb-4">
+          <h2 class="h6 fw-bold text-ajt-primary mb-2">Total de la Reserva</h2>
+          <div class="display-6 fw-extrabold text-ajt-primary mb-2" th:text="${@fmt.moneda(reserva.montoTotal)}">S/ 1,250.00</div>
+          <p class="small text-muted mb-0" th:if="${reserva.observaciones != null}" th:text="${'Obs: ' + reserva.observaciones}"></p>
+        </div>
+
+        <div class="card card-ajt border-0 bg-white p-4">
+          <h2 class="h6 fw-bold text-ajt-primary mb-3">Pagos Registrados</h2>
+          <div th:if="${!#lists.isEmpty(pagos)}" class="d-flex flex-column gap-2">
+            <div th:each="pg : ${pagos}" class="p-2 border rounded-3 small">
+              <div class="d-flex justify-content-between fw-bold">
+                <span th:text="${pg.metodo + ' · ' + pg.numeroOperacion}">YAPE</span>
+                <span th:text="${@fmt.moneda(pg.monto)}">S/ 1,250.00</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="badge"
+                      th:classappend="${pg.estado.name() == 'VALIDADO' ? 'bg-success' : (pg.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-danger')}"
+                      th:text="${pg.estado}">PENDIENTE</span>
+                <span class="text-muted" th:text="${@fmt.fechaHora(pg.fechaPago)}">15/12/2026</span>
+              </div>
+              <div class="text-danger mt-1" th:if="${pg.motivoRechazo != null}" th:text="${'Motivo: ' + pg.motivoRechazo}"></div>
+            </div>
+          </div>
+          <p th:if="${#lists.isEmpty(pagos)}" class="small text-muted mb-0">Aún no se han registrado pagos para esta reserva.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

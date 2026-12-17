@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mis Reservas')}"></head>
+<body>
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="container py-4 py-md-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold text-ajt-primary mb-1">Mis Reservas</h1>
+        <p class="text-muted small mb-0">Historial y estado de tus reservas registradas</p>
+      </div>
+      <a th:href="@{/paquetes}" class="btn btn-ajt-accent rounded-pill px-4 fw-semibold">
+        <i class="bi bi-compass me-1"></i> Explorar Paquetes
+      </a>
+    </div>
+
+    <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+    <div th:if="${!#lists.isEmpty(reservas)}" class="card card-ajt border-0 bg-white">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Código</th>
+                <th>Fecha Reserva</th>
+                <th>Vence Pago</th>
+                <th>Monto Total</th>
+                <th>Estado</th>
+                <th class="text-end pe-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${reservas}">
+                <td class="ps-3 fw-bold text-ajt-primary" th:text="${r.codigo}">AJT-100001</td>
+                <td class="small" th:text="${@fmt.fechaHora(r.fechaReserva)}">15/12/2026</td>
+                <td class="small" th:text="${@fmt.fechaHora(r.fechaExpiracion)}">17/12/2026</td>
+                <td class="fw-bold" th:text="${@fmt.moneda(r.montoTotal)}">S/ 1,250.00</td>
+                <td>
+                  <span class="badge rounded-pill"
+                        th:classappend="${r.estado.name() == 'PAGADA' ? 'bg-success' : (r.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                        th:text="${r.estado}">PENDIENTE</span>
+                </td>
+                <td class="text-end pe-3 text-nowrap">
+                  <a th:href="@{/reservas/{codigo}(codigo=${r.codigo})}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Ver Detalle</a>
+                  <a th:if="${r.estado.name() == 'PENDIENTE'}" th:href="@{/pagos/nuevo/{codigo}(codigo=${r.codigo})}"
+                     class="btn btn-sm btn-ajt-accent rounded-pill px-3 ms-1">Pagar</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(reservas)}" class="card card-ajt border-0 bg-white p-5 text-center">
+      <i class="bi bi-ticket-perforated display-4 text-muted mb-3"></i>
+      <h2 class="h5 fw-bold">Aún no tienes reservas</h2>
+      <p class="text-muted mb-3">Elige tus paquetes favoritos en el catálogo para generar tu primera reserva.</p>
+      <div><a th:href="@{/paquetes}" class="btn btn-ajt-primary rounded-pill px-4">Ver Catálogo</a></div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
