@@ -130,6 +130,28 @@ public class ReclamacionDAO {
         }
     }
 
+    public ReclamacionDTO buscarPorId(int idReclamacion) {
+        String sql = "SELECT r.*, res.codigo AS reserva_codigo, "
+                   + "CONCAT(per.nombres, ' ', per.apellidos) AS usuario_nombre, u.email AS usuario_email, "
+                   + "CONCAT(perr.nombres, ' ', perr.apellidos) AS usuario_responde_nombre "
+                   + "FROM reclamaciones r "
+                   + "JOIN usuarios u ON r.id_usuario = u.id_usuario "
+                   + "JOIN personas per ON u.id_persona = per.id_persona "
+                   + "LEFT JOIN reservas res ON r.id_reserva = res.id_reserva "
+                   + "LEFT JOIN usuarios ur ON r.id_usuario_responde = ur.id_usuario "
+                   + "LEFT JOIN personas perr ON ur.id_persona = perr.id_persona "
+                   + "WHERE r.id_reclamacion = ?";
+        try (Connection con = conexion.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idReclamacion);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Error al consultar la reclamación.", ex);
+        }
+    }
+
     public int actualizarRespuesta(int idReclamacion, String estado, String respuesta, int idUsuarioResponde) {
         String sql = "UPDATE reclamaciones SET estado = ?, respuesta = ?, id_usuario_responde = ?, fecha_respuesta = SYSDATETIME() "
                    + "WHERE id_reclamacion = ?";

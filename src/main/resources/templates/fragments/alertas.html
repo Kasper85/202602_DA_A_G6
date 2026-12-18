@@ -13,6 +13,12 @@
     <div class="flex-grow-1" th:text="${exito}">Operación exitosa</div>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
   </div>
+
+  <div th:if="${info != null}" class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 pe-5 mb-4" role="alert">
+    <i class="bi bi-info-circle-fill fs-5 flex-shrink-0"></i>
+    <div class="flex-grow-1" th:text="${info}">Información</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
 </div>
 </body>
 </html>

@@ -43,6 +43,7 @@ public class PagoService {
     private final PaqueteRepository paqueteRepository;
     private final UsuarioRepository usuarioRepository;
     private final ViajesAjtProperties properties;
+    private final EmailService emailService;
 
     @Transactional
     public Pago registrarPago(String codigoReserva, Integer idUsuario, MetodoPago metodo,
@@ -159,6 +160,8 @@ public class PagoService {
         reserva.setEstado(EstadoReserva.PAGADA);
         reservaRepository.save(reserva);
         log.info("Pago {} validado por admin {}; reserva {} marcada PAGADA.", idPago, idAdmin, reserva.getCodigo());
+
+        emailService.enviarPagoValidado(reserva.getUsuario().getEmail(), emailService.mapearPago(pago));
     }
 
     @Transactional
@@ -179,6 +182,8 @@ public class PagoService {
         pago.setFechaVerificacion(LocalDateTime.now());
         pagoRepository.save(pago);
         log.info("Pago {} rechazado por admin {}. Motivo: {}", idPago, idAdmin, pago.getMotivoRechazo());
+
+        emailService.enviarPagoRechazado(pago.getReserva().getUsuario().getEmail(), emailService.mapearPago(pago));
     }
 
     @Scheduled(fixedRate = 300000)

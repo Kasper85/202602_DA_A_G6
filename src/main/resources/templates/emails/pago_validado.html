@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Pago validado</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6fb; font-family:Arial, Helvetica, sans-serif; color:#333333;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6fb; padding:24px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #e3e7f1;">
+          <tr>
+            <td style="background-color:#0d1b4a; padding:24px; text-align:center;">
+              <span style="font-size:24px; font-weight:bold; color:#ffffff;">Viajes <span style="color:#ffc107;">AJT</span></span>
+              <div style="color:#c8d1ef; font-size:13px; margin-top:6px;">Pago validado</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px;">
+              <p style="margin:0 0 14px; font-size:15px;">Hola <strong th:text="${cliente}">Cliente</strong>,</p>
+              <p style="margin:0 0 18px; font-size:14px; line-height:1.6;">
+                ¡Buenas noticias! Hemos validado tu pago para la reserva
+                <strong style="color:#0d1b4a;" th:text="${codigoReserva}">AJT-100001</strong>.
+                Tu reserva quedó <strong style="color:#198754;">confirmada</strong>.
+              </p>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin:0 0 18px;">
+                <tr>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:13px; color:#666;">Método de pago</td>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:14px; text-align:right;" th:text="${metodo}">YAPE</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:13px; color:#666;">Número de operación</td>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:14px; text-align:right;" th:text="${numeroOperacion}">YAP-9001122</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:13px; color:#666;">Monto validado</td>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:14px; font-weight:bold; text-align:right; color:#198754;" th:text="${monto}">S/ 1,250.00</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:13px; color:#666;">Fecha de validación</td>
+                  <td style="padding:10px 12px; border-bottom:1px solid #edf0f7; font-size:14px; text-align:right;" th:text="${fecha}">17/12/2026 10:30</td>
+                </tr>
+              </table>
+
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto 8px;">
+                <tr>
+                  <td style="background-color:#ffc107; border-radius:6px;">
+                    <a th:href="${urlReserva}" style="display:inline-block; padding:12px 28px; font-size:14px; font-weight:bold; color:#0d1b4a; text-decoration:none;">Ver mi reserva</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#f8f9fd; border-top:1px solid #e3e7f1; padding:16px 32px; text-align:center;">
+              <div style="font-size:11px; color:#8a93a8;">Viajes AJT · Este correo fue generado automáticamente, por favor no responderlo.</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

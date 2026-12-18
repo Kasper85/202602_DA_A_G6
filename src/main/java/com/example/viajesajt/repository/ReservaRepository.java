@@ -26,4 +26,10 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
          + "AND r.fechaExpiracion < :ahora "
          + "AND NOT EXISTS (SELECT p FROM Pago p WHERE p.reserva = r AND p.estado = com.example.viajesajt.entity.enums.EstadoPago.VALIDADO)")
     List<Reserva> findPendientesVencidasSinPagoValidado(@Param("ahora") LocalDateTime ahora);
+
+    @Query("SELECT r FROM Reserva r WHERE r.estado = com.example.viajesajt.entity.enums.EstadoReserva.PENDIENTE "
+         + "AND r.fechaExpiracion BETWEEN :desde AND :hasta "
+         + "AND NOT EXISTS (SELECT p FROM Pago p WHERE p.reserva = r AND p.estado = com.example.viajesajt.entity.enums.EstadoPago.VALIDADO) "
+         + "ORDER BY r.fechaExpiracion ASC")
+    List<Reserva> findPendientesParaRecordatorio(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
 }
