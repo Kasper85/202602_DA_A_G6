@@ -2,6 +2,7 @@ package com.example.viajesajt.service;
 
 import com.example.viajesajt.config.ViajesAjtProperties;
 import com.example.viajesajt.dto.ReservaForm;
+import com.example.viajesajt.entity.Ciudad;
 import com.example.viajesajt.entity.Paquete;
 import com.example.viajesajt.entity.Persona;
 import com.example.viajesajt.entity.Reserva;
@@ -23,8 +24,12 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -40,6 +45,7 @@ public class ReservaService {
     private final PersonaRepository personaRepository;
     private final UsuarioRepository usuarioRepository;
     private final ViajesAjtProperties properties;
+    private final EmailService emailService;
 
     @Transactional
     public Reserva crearReserva(Integer idUsuario, ReservaForm form) {
@@ -159,7 +165,9 @@ public class ReservaService {
         reserva.setFechaExpiracion(expiracion);
         reserva.setMontoTotal(montoTotal);
 
-        return reservaRepository.save(reserva);
+        Reserva guardada = reservaRepository.save(reserva);
+        emailService.enviarConfirmacionReserva(usuario.getEmail(), emailService.mapearReserva(guardada));
+        return guardada;
     }
 
     private BigDecimal calcularPrecioPasajero(Paquete paquete, boolean esMenor2) {
@@ -184,7 +192,9 @@ public class ReservaService {
 
     @Transactional(readOnly = true)
     public List<Reserva> listarPorUsuario(Integer idUsuario) {
-        return reservaRepository.findByUsuario(idUsuario);
+        List<Reserva> reservas = reservaRepository.findByUsuario(idUsuario);
+        reservas.forEach(r -> r.getDetalles().size());
+        return reservas;
     }
 
     @Transactional(readOnly = true)
@@ -215,5 +225,68 @@ public class ReservaService {
         }
         r.setEstado(EstadoReserva.CANCELADA);
         reservaRepository.save(r);
+    }
+
+    // ===== Historial de viajes (calculado en memoria, sin cambios en la base de datos) =====
+
+    @Transactional(readOnly = true)
+    public List<Reserva> buscarHistorial(Integer idUsuario, Integer anio, Integer idCiudad) {
+        List<Reserva> resultado = reservaRepository.findByUsuario(idUsuario).stream()
+                .filter(this::esViajeFinalizado)
+                .filter(r -> anio == null || anioCoincide(r, anio))
+                .filter(r -> idCiudad == null || ciudadCoincide(r, idCiudad))
+                .sorted(Comparator.comparing(this::fechaRetornoPrincipal).reversed())
+                .toList();
+        // Inicializar asociaciones perezosas antes de salir de la transacción
+        resultado.forEach(r -> r.getDetalles().forEach(d -> d.getPaquete().getNombre()));
+        return resultado;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Integer> aniosHistorial(Integer idUsuario) {
+        Set<Integer> anios = new LinkedHashSet<>();
+        reservaRepository.findByUsuario(idUsuario).stream()
+                .filter(this::esViajeFinalizado)
+                .forEach(r -> r.getDetalles().forEach(d -> anios.add(d.getPaquete().getFechaSalida().getYear())));
+        return anios.stream().sorted(Comparator.reverseOrder()).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Ciudad> ciudadesHistorial(Integer idUsuario) {
+        Map<Integer, Ciudad> mapa = new LinkedHashMap<>();
+        reservaRepository.findByUsuario(idUsuario).stream()
+                .filter(this::esViajeFinalizado)
+                .forEach(r -> r.getDetalles().forEach(d -> {
+                    Ciudad ciudad = d.getPaquete().getCiudadDestino();
+                    if (ciudad != null) {
+                        mapa.putIfAbsent(ciudad.getIdCiudad(), ciudad);
+                    }
+                }));
+        return mapa.values().stream().sorted(Comparator.comparing(Ciudad::getNombre)).toList();
+    }
+
+    private boolean esViajeFinalizado(Reserva reserva) {
+        return reserva.getEstado() == EstadoReserva.PAGADA
+                && !reserva.getDetalles().isEmpty()
+                && reserva.getDetalles().stream()
+                        .allMatch(d -> d.getPaquete().getFechaRetorno().isBefore(LocalDate.now()));
+    }
+
+    private boolean anioCoincide(Reserva reserva, int anio) {
+        return reserva.getDetalles().stream()
+                .anyMatch(d -> d.getPaquete().getFechaSalida().getYear() == anio);
+    }
+
+    private boolean ciudadCoincide(Reserva reserva, Integer idCiudad) {
+        return reserva.getDetalles().stream()
+                .anyMatch(d -> d.getPaquete().getCiudadDestino() != null
+                        && idCiudad.equals(d.getPaquete().getCiudadDestino().getIdCiudad()));
+    }
+
+    private LocalDate fechaRetornoPrincipal(Reserva reserva) {
+        return reserva.getDetalles().stream()
+                .map(d -> d.getPaquete().getFechaRetorno())
+                .max(Comparator.naturalOrder())
+                .orElse(LocalDate.MIN);
     }
 }

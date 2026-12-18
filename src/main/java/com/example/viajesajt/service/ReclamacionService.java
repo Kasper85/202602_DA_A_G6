@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 public class ReclamacionService {
 
     private final ReclamacionDAO reclamacionDAO;
+    private final EmailService emailService;
 
     public List<ReclamacionDTO> listarPorUsuario(Integer idUsuario) {
         return reclamacionDAO.listarPorUsuario(idUsuario);
@@ -55,6 +56,15 @@ public class ReclamacionService {
         int filas = reclamacionDAO.actualizarRespuesta(idReclamacion, estadoEnum.name(), respuesta, idAdmin);
         if (filas == 0) {
             throw new IllegalArgumentException("Reclamación no encontrada.");
+        }
+        if (respuesta != null && !respuesta.isBlank()) {
+            ReclamacionDTO actualizada = reclamacionDAO.buscarPorId(idReclamacion);
+            if (actualizada != null && actualizada.getUsuarioEmail() != null) {
+                emailService.enviarRespuestaReclamacion(
+                        actualizada.getUsuarioEmail(),
+                        actualizada.getUsuarioNombre(),
+                        actualizada);
+            }
         }
     }
 }

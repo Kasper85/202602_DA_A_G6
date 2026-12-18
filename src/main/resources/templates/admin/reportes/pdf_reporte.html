@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${titulo}">Reporte</title>
+  <style>
+    @page { size: A4 landscape; margin: 14mm 12mm; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #222222; font-size: 10px; margin: 0; }
+    .cabecera { border-bottom: 3px solid #ffc107; padding-bottom: 8px; margin-bottom: 12px; }
+    .marca { font-size: 16px; font-weight: bold; color: #0d1b4a; }
+    .marca span { color: #c99700; }
+    .titulo { font-size: 18px; font-weight: bold; color: #0d1b4a; margin: 10px 0 2px 0; }
+    .subtitulo { font-size: 10px; color: #555555; margin: 0 0 4px 0; }
+    .meta { font-size: 9px; color: #777777; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    thead th { background-color: #0d1b4a; color: #ffffff; font-weight: bold; text-align: left; padding: 7px 8px; border: 1px solid #0d1b4a; font-size: 10px; }
+    tbody td { padding: 6px 8px; border: 1px solid #d5dbe8; font-size: 10px; }
+    tbody tr:nth-child(even) td { background-color: #f4f6fb; }
+    .vacio { text-align: center; color: #888888; padding: 14px; font-style: italic; }
+    .pie { margin-top: 18px; border-top: 1px solid #d5dbe8; padding-top: 6px; font-size: 8px; color: #888888; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="cabecera">
+    <div class="marca">Viajes <span>AJT</span></div>
+    <div class="titulo" th:text="${titulo}">Reporte</div>
+    <div class="subtitulo" th:text="${subtitulo}">Descripción</div>
+    <div class="meta">Generado el <span th:text="${generado}">17/12/2026</span> · Panel Administrativo</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th th:each="col : ${columnas}" th:text="${col}">Columna</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="fila : ${filas}">
+        <td th:each="valor : ${fila}" th:text="${valor}">valor</td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(filas)}">
+        <td th:colspan="${#lists.size(columnas)}" class="vacio">No hay datos disponibles para este reporte.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pie">Viajes AJT · Documento confidencial para uso interno · Generado automáticamente por el sistema</div>
+</body>
+</html>

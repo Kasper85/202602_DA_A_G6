@@ -42,6 +42,9 @@ public class AuthController {
             session.setAttribute("usuarioNombre", u.getPersona().getNombres());
             session.setAttribute("usuarioEmail", u.getEmail());
             session.setAttribute("usuarioRol", u.getRol().getNombre());
+            session.removeAttribute("adminOriginalId");
+            session.removeAttribute("adminOriginalNombre");
+            session.removeAttribute("esImpersonado");
             log.info("Inicio de sesión exitoso: {} ({})", u.getEmail(), u.getRol().getNombre());
             if (u.isAdmin()) {
                 return "redirect:/admin";

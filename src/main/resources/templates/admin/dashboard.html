@@ -12,9 +12,14 @@
             <h1 class="h3 fw-bold text-ajt-primary mb-1">Dashboard Administrativo (JDBC)</h1>
             <p class="text-muted small mb-0">Indicadores en tiempo real consultados con DashboardDAO (PreparedStatement)</p>
           </div>
-          <a th:href="@{/servlet/ciudades}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-            <i class="bi bi-filetype-html me-1"></i> Servlet Ciudades
-          </a>
+          <div class="d-flex gap-2">
+            <a th:href="@{/admin/reportes}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+              <i class="bi bi-file-earmark-bar-graph me-1"></i> Reportes
+            </a>
+            <a th:href="@{/servlet/ciudades}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+              <i class="bi bi-filetype-html me-1"></i> Servlet Ciudades
+            </a>
+          </div>
         </div>
 
         <div th:replace="~{fragments/alertas :: alertas}"></div>

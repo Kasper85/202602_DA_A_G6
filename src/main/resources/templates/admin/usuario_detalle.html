@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Detalle de Usuario')}"></head>
+<body class="bg-light">
+  <div class="d-flex flex-column flex-lg-row min-vh-100">
+    <div th:replace="~{fragments/sidebar-admin :: sidebar('usuarios')}"></div>
+
+    <main class="flex-grow-1 p-3 p-md-4">
+      <div class="container-fluid">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-1" th:text="${usuario.persona.nombreCompleto}">Juan Pérez</h1>
+            <p class="text-muted small mb-0">
+              Usuario #<span th:text="${usuario.idUsuario}">1</span> ·
+              <span th:text="${usuario.email}">cliente@viajesajt.pe</span>
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+              <i class="bi bi-arrow-left me-1"></i> Volver a Usuarios
+            </a>
+            <form th:action="@{/admin/usuarios/{id}/reset-password(id=${usuario.idUsuario})}" method="post"
+                  onsubmit="return confirm('¿Restablecer la contraseña y enviar una temporal por correo?');">
+              <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill px-3">
+                <i class="bi bi-key me-1"></i> Restablecer contraseña
+              </button>
+            </form>
+            <form th:if="${!usuario.admin and usuario.activo and usuario.idUsuario != session.usuarioId and session.esImpersonado != true}"
+                  th:action="@{/admin/usuarios/{id}/impersonar(id=${usuario.idUsuario})}" method="post"
+                  onsubmit="return confirm('¿Ingresar como este cliente en modo soporte?');">
+              <button type="submit" class="btn btn-info btn-sm rounded-pill px-3 text-white">
+                <i class="bi bi-person-badge me-1"></i> Impersonar
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+        <div class="row g-4">
+          <!-- Datos del usuario -->
+          <div class="col-lg-4">
+            <div class="card card-ajt border-0 bg-white">
+              <div class="card-header bg-transparent border-0 pt-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-vcard me-1 text-primary"></i> Datos personales</h2>
+              </div>
+              <div class="card-body">
+                <dl class="row small mb-0">
+                  <dt class="col-5 text-muted">Documento</dt>
+                  <dd class="col-7" th:text="${usuario.persona.tipoDocumento + ' ' + usuario.persona.numeroDocumento}">DNI 72345678</dd>
+                  <dt class="col-5 text-muted">Fecha de nacimiento</dt>
+                  <dd class="col-7" th:text="${@fmt.fecha(usuario.persona.fechaNacimiento)}">01/01/1990</dd>
+                  <dt class="col-5 text-muted">Teléfono</dt>
+                  <dd class="col-7" th:text="${usuario.persona.telefono != null ? usuario.persona.telefono : '—'}">999 999 999</dd>
+                  <dt class="col-5 text-muted">Correo</dt>
+                  <dd class="col-7" th:text="${usuario.email}">cliente@viajesajt.pe</dd>
+                  <dt class="col-5 text-muted">Rol</dt>
+                  <dd class="col-7"><span class="badge bg-primary rounded-pill" th:text="${usuario.rol.nombre}">CLIENTE</span></dd>
+                  <dt class="col-5 text-muted">Estado</dt>
+                  <dd class="col-7">
+                    <span class="badge rounded-pill"
+                          th:classappend="${usuario.activo ? 'bg-success' : 'bg-secondary'}"
+                          th:text="${usuario.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
+                  </dd>
+                  <dt class="col-5 text-muted">Registrado</dt>
+                  <dd class="col-7" th:text="${@fmt.fechaHora(usuario.createdAt)}">01/01/2026 10:00</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reservas -->
+          <div class="col-lg-8">
+            <div class="card card-ajt border-0 bg-white mb-4">
+              <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-ticket-perforated me-1 text-primary"></i> Reservas</h2>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill"
+                      th:text="${#lists.size(reservas) + ' reserva(s)'}">0 reserva(s)</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="ps-3">Código</th>
+                        <th>Fecha reserva</th>
+                        <th>Paquetes</th>
+                        <th>Monto total</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-3">Detalle</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr th:each="r : ${reservas}">
+                        <td class="ps-3 fw-semibold" th:text="${r.codigo}">AJT-100001</td>
+                        <td th:text="${@fmt.fechaHora(r.fechaReserva)}">17/12/2026 09:00</td>
+                        <td th:text="${#lists.size(r.detalles)}">1</td>
+                        <td th:text="${@fmt.moneda(r.montoTotal)}">S/ 1,250.00</td>
+                        <td>
+                          <span class="badge rounded-pill"
+                                th:classappend="${r.estado.name() == 'PAGADA' ? 'bg-success' : (r.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                                th:text="${r.estado}">PAGADA</span>
+                        </td>
+                        <td class="text-end pe-3">
+                          <a th:href="@{/reservas/{codigo}(codigo=${r.codigo})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                          </a>
+                        </td>
+                      </tr>
+                      <tr th:if="${#lists.isEmpty(reservas)}">
+                        <td colspan="6" class="text-center text-muted py-3">Este usuario no tiene reservas registradas.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reclamaciones -->
+            <div class="card card-ajt border-0 bg-white">
+              <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-chat-left-dots me-1 text-primary"></i> Reclamaciones</h2>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill"
+                      th:text="${#lists.size(reclamaciones) + ' reclamación(es)'}">0 reclamación(es)</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="ps-3">Código</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Registrada</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr th:each="rec : ${reclamaciones}">
+                        <td class="ps-3 fw-semibold" th:text="${rec.codigo}">REC-100001</td>
+                        <td th:text="${rec.tipo}">QUEJA</td>
+                        <td class="small text-muted" th:text="${#strings.abbreviate(rec.descripcion, 60)}">Descripción...</td>
+                        <td>
+                          <span class="badge rounded-pill bg-secondary" th:text="${rec.estado}">PENDIENTE</span>
+                        </td>
+                        <td th:text="${@fmt.fechaHora(rec.createdAt)}">17/12/2026 09:00</td>
+                      </tr>
+                      <tr th:if="${#lists.isEmpty(reclamaciones)}">
+                        <td colspan="5" class="text-center text-muted py-3">Este usuario no tiene reclamaciones registradas.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

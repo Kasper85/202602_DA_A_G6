@@ -7,12 +7,48 @@
 
     <main class="flex-grow-1 p-3 p-md-4">
       <div class="container-fluid">
-        <div class="mb-4">
-          <h1 class="h3 fw-bold text-ajt-primary mb-1">Usuarios del Sistema</h1>
-          <p class="text-muted small mb-0">Control de acceso, roles y estado de cuentas</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-1">Usuarios del Sistema</h1>
+            <p class="text-muted small mb-0">Control de acceso, roles, estado de cuentas y soporte</p>
+          </div>
+          <span class="badge bg-primary rounded-pill px-3 py-2">
+            <i class="bi bi-people me-1"></i> <span th:text="${#lists.size(usuarios) + ' usuario(s)'}">0 usuario(s)</span>
+          </span>
         </div>
 
         <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+        <!-- Filtros -->
+        <div class="card card-ajt border-0 bg-white p-3 p-md-4 mb-4">
+          <form th:action="@{/admin/usuarios}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label small fw-bold text-muted mb-1">Buscar</label>
+              <input type="text" name="q" th:value="${q}" class="form-control"
+                     placeholder="Nombre, correo o número de documento">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold text-muted mb-1">Rol</label>
+              <select name="rol" class="form-select">
+                <option value="">Todos</option>
+                <option th:each="r : ${roles}" th:value="${r.nombre}"
+                        th:selected="${rolSeleccionado == r.nombre}" th:text="${r.nombre}">CLIENTE</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold text-muted mb-1">Estado</label>
+              <select name="activo" class="form-select">
+                <option value="">Todos</option>
+                <option value="true" th:selected="${activoSeleccionado == true}">Activos</option>
+                <option value="false" th:selected="${activoSeleccionado == false}">Inactivos</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button type="submit" class="btn btn-ajt-primary flex-fill"><i class="bi bi-funnel me-1"></i> Filtrar</button>
+              <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+          </form>
+        </div>
 
         <div class="card card-ajt border-0">
           <div class="card-body p-0">
@@ -52,11 +88,37 @@
                             th:text="${u.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
                     </td>
                     <td class="text-end pe-3 text-nowrap">
-                      <form th:action="@{/admin/usuarios/{id}/toggle(id=${u.idUsuario})}" method="post" class="d-inline">
+                      <a th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}"
+                         class="btn btn-sm btn-outline-secondary" title="Ver detalle, reservas y reclamaciones">
+                        <i class="bi bi-eye"></i>
+                      </a>
+
+                      <form th:action="@{/admin/usuarios/{id}/toggle(id=${u.idUsuario})}" method="post" class="d-inline"
+                            th:if="${u.idUsuario != session.usuarioId}">
                         <button type="submit" class="btn btn-sm"
                                 th:classappend="${u.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
                                 th:text="${u.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
                       </form>
+
+                      <form th:action="@{/admin/usuarios/{id}/reset-password(id=${u.idUsuario})}" method="post" class="d-inline"
+                            onsubmit="return confirm('¿Restablecer la contraseña de este usuario? Se enviará una contraseña temporal a su correo.');">
+                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Restablecer contraseña">
+                          <i class="bi bi-key"></i>
+                        </button>
+                      </form>
+
+                      <form th:action="@{/admin/usuarios/{id}/impersonar(id=${u.idUsuario})}" method="post" class="d-inline"
+                            th:if="${!u.admin and u.activo and u.idUsuario != session.usuarioId and session.esImpersonado != true}"
+                            onsubmit="return confirm('¿Ingresar como este cliente en modo soporte? Podrás volver a tu cuenta de administrador desde el menú.');">
+                        <button type="submit" class="btn btn-sm btn-outline-info" title="Ingresar como cliente (modo soporte)">
+                          <i class="bi bi-person-badge"></i> Impersonar
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(usuarios)}">
+                    <td colspan="7" class="text-center text-muted py-4">
+                      <i class="bi bi-search me-1"></i> No se encontraron usuarios con los filtros seleccionados.
                     </td>
                   </tr>
                 </tbody>

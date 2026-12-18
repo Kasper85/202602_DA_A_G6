@@ -26,7 +26,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
 
         if (uri.startsWith(request.getContextPath() + "/admin")) {
-            if (!"ADMINISTRADOR".equals(rol)) {
+            boolean rutaVolverAdmin = uri.equals(request.getContextPath() + "/admin/volver-admin");
+            boolean enModoSoporte = session != null && Boolean.TRUE.equals(session.getAttribute("esImpersonado"));
+            if (!"ADMINISTRADOR".equals(rol) && !(rutaVolverAdmin && enModoSoporte)) {
                 agregarFlashError(request, response, "Acceso denegado: esta sección es exclusiva para administradores.");
                 response.sendRedirect(request.getContextPath() + "/");
                 return false;

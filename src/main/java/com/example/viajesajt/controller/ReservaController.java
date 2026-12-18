@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -40,6 +41,20 @@ public class ReservaController {
         Integer usuarioId = (Integer) session.getAttribute("usuarioId");
         model.addAttribute("reservas", reservaService.listarPorUsuario(usuarioId));
         return "reservas";
+    }
+
+    @GetMapping("/historial")
+    public String historial(@RequestParam(required = false) Integer anio,
+                            @RequestParam(required = false) Integer ciudad,
+                            HttpSession session,
+                            Model model) {
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+        model.addAttribute("reservas", reservaService.buscarHistorial(usuarioId, anio, ciudad));
+        model.addAttribute("anios", reservaService.aniosHistorial(usuarioId));
+        model.addAttribute("ciudades", reservaService.ciudadesHistorial(usuarioId));
+        model.addAttribute("anioSeleccionado", anio);
+        model.addAttribute("ciudadSeleccionada", ciudad);
+        return "reservas_historial";
     }
 
     @GetMapping("/nueva")
