@@ -20,4 +20,9 @@ public class HomeController {
         model.addAttribute("ciudades", ciudadService.listarTodas());
         return "index";
     }
+
+    @GetMapping("/catalogo")
+    public String catalogo() {
+        return "redirect:/paquetes";
+    }
 }

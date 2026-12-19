@@ -71,8 +71,8 @@
                 <div class="small text-muted mt-1">
                   Check-in: <strong th:text="${@fmt.fecha(h.fechaCheckin)}">10/02/2027</strong> ·
                   Check-out: <strong th:text="${@fmt.fecha(h.fechaCheckout)}">15/02/2027</strong> ·
-                  Habitación: <strong th:text="${h.tipoHabitacion}">DOBLE</strong> ·
-                  Régimen: <strong th:text="${h.regimen}">DESAYUNO</strong>
+                  Habitación: <strong th:text="${h.tipoHabitacion.etiqueta}">Doble</strong> ·
+                  Régimen: <strong th:text="${h.regimen.etiqueta}">Desayuno</strong>
                 </div>
               </div>
             </div>

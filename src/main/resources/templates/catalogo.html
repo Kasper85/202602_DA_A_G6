@@ -17,46 +17,60 @@
     <div th:replace="~{fragments/alertas :: alertas}"></div>
 
     <!-- Filtros -->
-    <div class="card card-ajt border-0 p-3 p-md-4 mb-4 bg-white">
-      <form th:action="@{/paquetes}" method="get" class="row g-3 align-items-end">
-        <div class="col-md-3">
-          <label for="campo-1" class="form-label small fw-bold text-muted mb-1">Buscar</label>
-          <input id="campo-1" type="text" name="q" th:value="${q}" class="form-control" placeholder="Nombre o ciudad...">
-        </div>
-        <div class="col-md-3">
-          <label for="campo-2" class="form-label small fw-bold text-muted mb-1">Destino</label>
-          <select id="campo-2" name="ciudad" class="form-select">
-            <option value="">Todos</option>
-            <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
-                    th:text="${c.nombre}" th:selected="${ciudadSeleccionada == c.idCiudad}">Cusco</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label for="campo-3" class="form-label small fw-bold text-muted mb-1">Ámbito</label>
-          <select id="campo-3" name="ambito" class="form-select">
-            <option value="TODOS">Todos</option>
-            <option value="NACIONAL" th:selected="${ambitoSeleccionado == 'NACIONAL'}">Nacional</option>
-            <option value="INTERNACIONAL" th:selected="${ambitoSeleccionado == 'INTERNACIONAL'}">Internacional</option>
-          </select>
-        </div>
-        <div class="col-md-3"><label class="form-label small fw-bold" for="fecha">Salida exacta</label><input class="form-control" type="date" id="fecha" name="fecha" th:value="${fecha}"></div>
-        <div class="col-md-3"><label class="form-label small fw-bold" for="min">Precio mín. (S/)</label><input class="form-control" type="number" id="min" name="precioMin" th:value="${precioMin}" min="0" step="0.01"></div>
-        <div class="col-md-3">
-          <label for="campo-4" class="form-label small fw-bold text-muted mb-1">Precio Máx. (S/)</label>
-          <input id="campo-4" type="number" name="precioMax" th:value="${precioMax}" class="form-control" min="0" step="0.01" placeholder="Ej. 3000">
-        </div>
-        <div class="col-md-3">
-          <label for="campo-5" class="form-label small fw-bold text-muted mb-1">Ordenar por</label>
-          <select id="campo-5" name="orden" class="form-select">
-            <option value="fecha" th:selected="${orden == 'fecha'}">Próxima salida</option>
-            <option value="precio_asc" th:selected="${orden == 'precio_asc'}">Menor precio</option>
-            <option value="precio_desc" th:selected="${orden == 'precio_desc'}">Mayor precio</option>
-          </select>
-        </div>
-        <div class="col-md-3 d-grid">
-          <button type="submit" class="btn btn-ajt-primary"><i class="bi bi-funnel"></i> Filtrar</button>
-        </div>
-      </form>
+    <div class="d-md-none mb-3">
+      <button class="btn btn-outline-primary w-100 rounded-pill fw-semibold" type="button"
+              data-bs-toggle="collapse" data-bs-target="#filtrosCatalogo" aria-expanded="false" aria-controls="filtrosCatalogo">
+        <i class="bi bi-funnel me-1"></i> Filtros de búsqueda
+      </button>
+    </div>
+    <div class="collapse d-md-block mb-4" id="filtrosCatalogo">
+      <div class="card card-ajt border-0 p-3 p-md-4 bg-white">
+        <form th:action="@{/paquetes}" method="get" class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label for="campo-1" class="form-label small fw-bold text-muted mb-1">Buscar</label>
+            <input id="campo-1" type="text" name="q" th:value="${q}" class="form-control" placeholder="Nombre o ciudad...">
+          </div>
+          <div class="col-md-3">
+            <label for="campo-2" class="form-label small fw-bold text-muted mb-1">Destino</label>
+            <select id="campo-2" name="ciudad" class="form-select">
+              <option value="">Todos</option>
+              <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
+                      th:text="${c.nombre}" th:selected="${ciudadSeleccionada == c.idCiudad}">Cusco</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="campo-3" class="form-label small fw-bold text-muted mb-1">Ámbito</label>
+            <select id="campo-3" name="ambito" class="form-select">
+              <option value="TODOS">Todos</option>
+              <option value="NACIONAL" th:selected="${ambitoSeleccionado == 'NACIONAL'}">Nacional</option>
+              <option value="INTERNACIONAL" th:selected="${ambitoSeleccionado == 'INTERNACIONAL'}">Internacional</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="fecha" class="form-label small fw-bold text-muted mb-1">Salida exacta</label>
+            <input class="form-control" type="date" id="fecha" name="fecha" th:value="${fecha}">
+          </div>
+          <div class="col-md-3">
+            <label for="min" class="form-label small fw-bold text-muted mb-1">Precio mín. (S/)</label>
+            <input class="form-control" type="number" id="min" name="precioMin" th:value="${precioMin}" min="0" step="0.01" placeholder="Ej. 500">
+          </div>
+          <div class="col-md-3">
+            <label for="campo-4" class="form-label small fw-bold text-muted mb-1">Precio máx. (S/)</label>
+            <input id="campo-4" type="number" name="precioMax" th:value="${precioMax}" class="form-control" min="0" step="0.01" placeholder="Ej. 3000">
+          </div>
+          <div class="col-md-3">
+            <label for="campo-5" class="form-label small fw-bold text-muted mb-1">Ordenar por</label>
+            <select id="campo-5" name="orden" class="form-select">
+              <option value="fecha" th:selected="${orden == 'fecha'}">Próxima salida</option>
+              <option value="precio_asc" th:selected="${orden == 'precio_asc'}">Menor precio</option>
+              <option value="precio_desc" th:selected="${orden == 'precio_desc'}">Mayor precio</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-ajt-primary"><i class="bi bi-funnel me-1"></i> Filtrar</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Resultados -->
@@ -64,12 +78,13 @@
       <div class="col-md-6 col-lg-4" th:each="p : ${paquetes}">
         <div class="card card-ajt h-100 overflow-hidden bg-white">
           <div class="position-relative">
-            <img th:with="portada=${@galeria.fotos(p)[0]}" th:src="@{'/' + ${portada}}"
+            <img th:src="@{'/' + ${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl) ? p.imagenUrl : 'assets/img/package-placeholder.svg'}}"
                  class="card-img-top" th:alt="${p.nombre}" style="height: 200px; object-fit: cover;">
             <span class="position-absolute top-0 end-0 m-2 badge rounded-pill"
-                  th:classappend="${p.reservable ? 'bg-success' : 'bg-danger'}"
-                  th:text="${p.reservable ? 'DISPONIBLE' : 'AGOTADO'}">DISPONIBLE</span>
-            <span th:if="${p.reservable and p.cuposDisponibles <= 10}"
+                  th:with="disp=${p.estado.name() == 'DISPONIBLE' and p.cuposDisponibles > 0}"
+                  th:classappend="${disp ? 'bg-success' : 'bg-danger'}"
+                  th:text="${disp ? 'DISPONIBLE' : 'AGOTADO'}">DISPONIBLE</span>
+            <span th:if="${p.estado.name() == 'DISPONIBLE' and p.cuposDisponibles > 0 and p.cuposDisponibles <= 10}"
                   class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-warning text-dark"
                   th:text="${p.cuposDisponibles == 1 ? '¡Último cupo!' : '¡Últimos ' + p.cuposDisponibles + ' cupos!'}">¡Últimos cupos!</span>
           </div>

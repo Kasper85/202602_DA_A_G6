@@ -9,8 +9,8 @@
       <div>
         <h1 class="h3 fw-bold text-ajt-primary mb-1" th:text="${'Reserva ' + reserva.codigo}">Reserva AJT-100001</h1>
         <p class="text-muted small mb-0">
-          Registrada el <span th:text="${@fmt.fechaHora(reserva.fechaReserva)}">15/12/2026</span> ·
-          Expira el <span th:text="${@fmt.fechaHora(reserva.fechaExpiracion)}">17/12/2026</span>
+          Registrada el <span th:text="${@fmt.fechaHora(reserva.fechaReserva)}">15/12/2026</span>
+          <span th:if="${reserva.estado.name() == 'PENDIENTE'}"> · Expira el <span th:text="${@fmt.fechaHora(reserva.fechaExpiracion)}">17/12/2026</span></span>
         </p>
       </div>
       <div class="d-flex gap-2 align-items-center">
@@ -76,16 +76,16 @@
         <div class="card card-ajt border-0 bg-white p-4">
           <h2 class="h6 fw-bold text-ajt-primary mb-3">Pagos Registrados</h2>
           <div th:if="${!#lists.isEmpty(pagos)}" class="d-flex flex-column gap-2">
-            <div th:each="pg : ${pagos}" class="p-2 border rounded-3 small">
-              <div class="d-flex justify-content-between fw-bold">
-                <span th:text="${pg.metodo + ' · ' + pg.numeroOperacion}">YAPE</span>
-                <span th:text="${@fmt.moneda(pg.monto)}">S/ 1,250.00</span>
-              </div>
-              <div class="d-flex justify-content-between align-items-center mt-1">
-                <span class="badge"
-                      th:classappend="${pg.estado.name() == 'VALIDADO' ? 'bg-success' : (pg.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-danger')}"
+            <div th:each="pg : ${pagos}" class="p-3 border rounded-3 small">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <span class="fw-bold text-ajt-primary" th:text="${pg.metodo + ' · ' + pg.numeroOperacion}">YAPE</span>
+                <span class="badge rounded-pill"
+                      th:classappend="${pg.estado.name() == 'VALIDADO' ? 'bg-success text-white' : (pg.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-danger text-white')}"
                       th:text="${pg.estado}">PENDIENTE</span>
-                <span class="text-muted" th:text="${@fmt.fechaHora(pg.fechaPago)}">15/12/2026</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center text-muted">
+                <span class="fw-semibold text-dark" th:text="${@fmt.moneda(pg.monto)}">S/ 1,250.00</span>
+                <span th:text="${@fmt.fechaHora(pg.fechaPago)}">15/12/2026</span>
               </div>
               <div class="text-danger mt-1" th:if="${pg.motivoRechazo != null}" th:text="${'Motivo: ' + pg.motivoRechazo}"></div>
             </div>

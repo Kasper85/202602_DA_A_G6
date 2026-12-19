@@ -11,6 +11,7 @@
 	<groupId>com.example</groupId>
 	<artifactId>viajesajt</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>war</packaging>
 	<name>ViajesAJT</name>
 	<description>Aplicación web de reservas y ventas de Viajes AJT</description>
 	<url/>
@@ -63,6 +64,20 @@
 			<groupId>com.openhtmltopdf</groupId>
 			<artifactId>openhtmltopdf-pdfbox</artifactId>
 			<version>1.0.10</version>
+		</dependency>
+
+		<!-- Soporte JSP + JSTL (Tomcat embebido / empaquetado WAR) -->
+		<dependency>
+			<groupId>org.apache.tomcat.embed</groupId>
+			<artifactId>tomcat-embed-jasper</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.glassfish.web</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 		</dependency>
 
 		<dependency>

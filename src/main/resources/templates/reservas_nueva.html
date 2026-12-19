@@ -7,12 +7,15 @@
   <main class="container py-4 py-md-5 flex-grow-1"
         th:attr="data-edad-limite=${edadLimite}, data-pct-nac=${pctNacional}, data-pct-int=${pctInternacional}">
     <div class="mb-4">
-      <h1 class="h3 fw-bold text-ajt-primary mb-1">Pasajeros y Confirmación de Reserva</h1>
-      <p class="text-muted small mb-0">
-        Regla de menores de <span th:text="${edadLimite}">2</span> años:
-        Nacional <strong th:text="${pctNacional + '%'}">0%</strong> ·
-        Internacional <strong th:text="${pctInternacional + '%'}">70%</strong> de la tarifa adulto.
-      </p>
+      <h1 class="h3 fw-bold text-ajt-primary mb-2">Pasajeros y Confirmación de Reserva</h1>
+      <div class="alert alert-info border-0 py-2 px-3 d-inline-flex align-items-center gap-2 mb-0">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>
+          Menores de <span th:text="${edadLimite}">2</span> años:
+          Nacional <strong th:text="${pctNacional + ' %'}">0 %</strong> ·
+          Internacional <strong th:text="${pctInternacional + ' %'}">70 %</strong> de la tarifa adulto.
+        </span>
+      </div>
     </div>
 
     <div th:replace="~{fragments/alertas :: alertas}"></div>

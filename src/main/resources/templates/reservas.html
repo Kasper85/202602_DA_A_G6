@@ -35,11 +35,11 @@
               <tr th:each="r : ${reservas}">
                 <td class="ps-3 fw-bold text-ajt-primary" th:text="${r.codigo}">AJT-100001</td>
                 <td class="small" th:text="${@fmt.fechaHora(r.fechaReserva)}">15/12/2026</td>
-                <td class="small" th:text="${@fmt.fechaHora(r.fechaExpiracion)}">17/12/2026</td>
+                <td class="small" th:text="${r.estado.name() == 'PENDIENTE' ? @fmt.fechaHora(r.fechaExpiracion) : '—'}">17/12/2026</td>
                 <td class="fw-bold" th:text="${@fmt.moneda(r.montoTotal)}">S/ 1,250.00</td>
                 <td>
                   <span class="badge rounded-pill"
-                        th:classappend="${r.estado.name() == 'PAGADA' ? 'bg-success' : (r.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                        th:classappend="${r.estado.name() == 'PAGADA' ? 'bg-success text-white' : (r.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-secondary text-white')}"
                         th:text="${r.estado}">PENDIENTE</span>
                 </td>
                 <td class="text-end pe-3 text-nowrap">

@@ -5,7 +5,7 @@
   <div class="d-flex flex-column flex-lg-row min-vh-100">
     <div th:replace="~{fragments/sidebar-admin :: sidebar('usuarios')}"></div>
 
-    <main class="flex-grow-1 p-3 p-md-4">
+    <main class="flex-grow-1 min-w-0 p-3 p-md-4">
       <div class="container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
           <div>
@@ -53,12 +53,11 @@
         <div class="card card-ajt border-0">
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
+              <table class="table table-sm table-hover align-middle mb-0 small">
                 <thead class="table-light">
                   <tr>
                     <th class="ps-3">ID</th>
                     <th>Persona</th>
-                    <th>Documento</th>
                     <th>Correo</th>
                     <th>Rol</th>
                     <th>Estado</th>
@@ -68,16 +67,22 @@
                 <tbody>
                   <tr th:each="u : ${usuarios}">
                     <td class="ps-3 text-muted" th:text="${u.idUsuario}">1</td>
-                    <td class="fw-semibold" th:text="${u.persona.nombreCompleto}">Juan Pérez</td>
-                    <td th:text="${u.persona.tipoDocumento + ' ' + u.persona.numeroDocumento}">DNI 72345678</td>
-                    <td th:text="${u.email}">cliente@viajesajt.pe</td>
+                    <td>
+                      <div class="fw-semibold text-truncate" style="max-width: 140px;"
+                           th:title="${u.persona.nombreCompleto}" th:text="${u.persona.nombreCompleto}">Juan Pérez</div>
+                      <div class="text-muted" style="font-size: 0.75rem;" th:text="${u.persona.tipoDocumento + ' ' + u.persona.numeroDocumento}">DNI 72345678</div>
+                    </td>
+                    <td>
+                      <div class="text-truncate" style="max-width: 150px;"
+                           th:title="${u.email}" th:text="${u.email}">cliente@viajesajt.pe</div>
+                    </td>
                     <td>
                       <form th:action="@{/admin/usuarios/{id}/rol(id=${u.idUsuario})}" method="post" class="d-flex gap-1 align-items-center">
-                        <select name="rol" class="form-select form-select-sm" style="width: auto;">
+                        <select name="rol" class="form-select form-select-sm" style="width: 122px; font-size: 0.78rem;">
                           <option value="CLIENTE" th:selected="${u.rol.nombre == 'CLIENTE'}">CLIENTE</option>
                           <option value="ADMINISTRADOR" th:selected="${u.rol.nombre == 'ADMINISTRADOR'}">ADMINISTRADOR</option>
                         </select>
-                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Actualizar rol">
+                        <button type="submit" class="btn btn-sm btn-outline-primary px-2 py-1" title="Guardar rol">
                           <i class="bi bi-check2"></i>
                         </button>
                       </form>
@@ -89,20 +94,21 @@
                     </td>
                     <td class="text-end pe-3 text-nowrap">
                       <a th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}"
-                         class="btn btn-sm btn-outline-secondary" title="Ver detalle, reservas y reclamaciones">
+                         class="btn btn-sm btn-outline-secondary px-2 py-1" title="Ver detalle, reservas y reclamaciones">
                         <i class="bi bi-eye"></i>
                       </a>
 
                       <form th:action="@{/admin/usuarios/{id}/toggle(id=${u.idUsuario})}" method="post" class="d-inline"
                             th:if="${u.idUsuario != session.usuarioId}">
-                        <button type="submit" class="btn btn-sm"
+                        <button type="submit" class="btn btn-sm px-2 py-1"
                                 th:classappend="${u.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                th:title="${u.activo ? 'Desactivar usuario' : 'Activar usuario'}"
                                 th:text="${u.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
                       </form>
 
                       <form th:action="@{/admin/usuarios/{id}/reset-password(id=${u.idUsuario})}" method="post" class="d-inline"
                             onsubmit="return confirm('¿Restablecer la contraseña de este usuario? Se enviará una contraseña temporal a su correo.');">
-                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Restablecer contraseña">
+                        <button type="submit" class="btn btn-sm btn-outline-warning px-2 py-1" title="Restablecer contraseña">
                           <i class="bi bi-key"></i>
                         </button>
                       </form>
@@ -110,14 +116,14 @@
                       <form th:action="@{/admin/usuarios/{id}/impersonar(id=${u.idUsuario})}" method="post" class="d-inline"
                             th:if="${!u.admin and u.activo and u.idUsuario != session.usuarioId and session.esImpersonado != true}"
                             onsubmit="return confirm('¿Ingresar como este cliente en modo soporte? Podrás volver a tu cuenta de administrador desde el menú.');">
-                        <button type="submit" class="btn btn-sm btn-outline-info" title="Ingresar como cliente (modo soporte)">
-                          <i class="bi bi-person-badge"></i> Impersonar
+                        <button type="submit" class="btn btn-sm btn-outline-info px-2 py-1" title="Ingresar como cliente (modo soporte)">
+                          <i class="bi bi-person-badge"></i>
                         </button>
                       </form>
                     </td>
                   </tr>
                   <tr th:if="${#lists.isEmpty(usuarios)}">
-                    <td colspan="7" class="text-center text-muted py-4">
+                    <td colspan="6" class="text-center text-muted py-4">
                       <i class="bi bi-search me-1"></i> No se encontraron usuarios con los filtros seleccionados.
                     </td>
                   </tr>

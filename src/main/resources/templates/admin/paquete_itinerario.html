@@ -39,19 +39,22 @@
               <div class="col-md-2">
                 <label class="form-label small fw-semibold">Transporte</label>
                 <select name="idTransporte" class="form-select form-select-sm" required>
+                  <option value="" selected disabled>Seleccione...</option>
                   <option th:each="tr : ${transportes}" th:value="${tr.idTransporte}" th:text="${tr.nombre}">LATAM</option>
                 </select>
               </div>
               <div class="col-md-2">
                 <label class="form-label small fw-semibold">Origen</label>
                 <select name="idCiudadOrigen" class="form-select form-select-sm" required>
+                  <option value="" selected disabled>Seleccione...</option>
                   <option th:each="c : ${ciudades}" th:value="${c.idCiudad}" th:text="${c.nombre}">Lima</option>
                 </select>
               </div>
               <div class="col-md-2">
                 <label class="form-label small fw-semibold">Destino</label>
                 <select name="idCiudadDestino" class="form-select form-select-sm" required>
-                  <option th:each="c : ${ciudades}" th:value="${c.idCiudad}" th:text="${c.nombre}">Cusco</option>
+                  <option th:each="c : ${ciudades}" th:value="${c.idCiudad}" th:text="${c.nombre}"
+                          th:selected="${paquete.ciudadDestino != null and paquete.ciudadDestino.idCiudad == c.idCiudad}">Cusco</option>
                 </select>
               </div>
               <div class="col-md-3">
@@ -115,7 +118,9 @@
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Hospedaje</label>
                 <select name="idHospedaje" class="form-select form-select-sm" required>
-                  <option th:each="h : ${hospedajes}" th:value="${h.idHospedaje}" th:text="${h.nombre + ' (' + h.ciudad.nombre + ')'}">Hotel</option>
+                  <option value="" selected disabled>Seleccione...</option>
+                  <option th:each="h : ${hospedajes}" th:value="${h.idHospedaje}" th:text="${h.nombre + ' (' + h.ciudad.nombre + ')'}"
+                          th:selected="${paquete.ciudadDestino != null and h.ciudad.idCiudad == paquete.ciudadDestino.idCiudad}">Hotel</option>
                 </select>
               </div>
               <div class="col-md-2">
@@ -129,17 +134,17 @@
               <div class="col-md-2">
                 <label class="form-label small fw-semibold">Habitación</label>
                 <select name="tipoHabitacion" class="form-select form-select-sm" required>
-                  <option th:each="thab : ${tiposHabitacion}" th:value="${thab}" th:text="${thab}">DOBLE</option>
+                  <option th:each="thab : ${tiposHabitacion}" th:value="${thab}" th:text="${thab.etiqueta}">Doble</option>
                 </select>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Régimen</label>
                 <select name="regimen" class="form-select form-select-sm" required>
-                  <option th:each="reg : ${regimenes}" th:value="${reg}" th:text="${reg}">DESAYUNO</option>
+                  <option th:each="reg : ${regimenes}" th:value="${reg}" th:text="${reg.etiqueta}">Desayuno</option>
                 </select>
               </div>
-              <div class="col-md-1 d-grid">
-                <button type="submit" class="btn btn-sm btn-ajt-primary">+</button>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-sm btn-ajt-primary rounded-pill px-4">Agregar Hospedaje</button>
               </div>
             </form>
 
@@ -158,8 +163,8 @@
                   <tr th:each="h : ${hospedajesAsignados}">
                     <td class="fw-semibold" th:text="${h.hospedaje.nombre + ' (' + h.hospedaje.ciudad.nombre + ')'}">Hotel</td>
                     <td class="small" th:text="${@fmt.fecha(h.fechaCheckin) + ' al ' + @fmt.fecha(h.fechaCheckout)}">Fechas</td>
-                    <td th:text="${h.tipoHabitacion}">DOBLE</td>
-                    <td th:text="${h.regimen}">DESAYUNO</td>
+                    <td th:text="${h.tipoHabitacion.etiqueta}">Doble</td>
+                    <td th:text="${h.regimen.etiqueta}">Desayuno</td>
                     <td class="text-end">
                       <form th:action="@{/admin/paquetes/{id}/hospedajes/{idPh}/eliminar(id=${paquete.idPaquete}, idPh=${h.idPaqueteHospedaje})}" method="post" class="d-inline">
                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

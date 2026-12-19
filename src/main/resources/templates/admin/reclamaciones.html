@@ -41,23 +41,36 @@
               <strong>Pedido:</strong> <span th:text="${rec.pedido}">Pedido</span>
             </p>
 
-            <form th:action="@{/admin/reclamaciones/{id}/responder(id=${rec.idReclamacion})}" method="post" class="row g-2 align-items-end">
-              <div class="col-md-7">
-                <label class="form-label small fw-semibold mb-1">Respuesta formal</label>
-                <input type="text" name="respuesta" class="form-control form-control-sm"
-                       th:value="${rec.respuesta}" placeholder="Escribe la respuesta para el cliente...">
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Nuevo Estado</label>
-                <select name="estado" class="form-select form-select-sm">
-                  <option value="EN_PROCESO" th:selected="${rec.estado == 'EN_PROCESO'}">EN_PROCESO</option>
-                  <option value="RESUELTO" th:selected="${rec.estado == 'RESUELTO' or rec.estado == 'NUEVO'}">RESUELTO</option>
-                </select>
-              </div>
-              <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-sm btn-ajt-primary rounded-pill">Guardar Respuesta</button>
-              </div>
-            </form>
+            <div th:if="${rec.estado == 'RESUELTO' and rec.respuesta != null}" class="alert alert-success border-0 py-2 px-3 small mb-2">
+              <strong>Respuesta registrada:</strong> <span th:text="${rec.respuesta}">Respuesta</span>
+            </div>
+
+            <div th:if="${rec.estado == 'RESUELTO'}" class="mb-2">
+              <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" type="button" data-bs-toggle="collapse"
+                      th:attr="data-bs-target=${'#formRec-' + rec.idReclamacion}">
+                <i class="bi bi-pencil me-1"></i> Editar respuesta
+              </button>
+            </div>
+
+            <div class="collapse" th:id="${'formRec-' + rec.idReclamacion}" th:classappend="${rec.estado != 'RESUELTO' ? 'show' : ''}">
+              <form th:action="@{/admin/reclamaciones/{id}/responder(id=${rec.idReclamacion})}" method="post" class="row g-2 align-items-end">
+                <div class="col-md-7">
+                  <label class="form-label small fw-semibold mb-1">Respuesta formal</label>
+                  <textarea name="respuesta" class="form-control form-control-sm" rows="2"
+                            placeholder="Escribe la respuesta formal para el cliente..." th:text="${rec.respuesta}"></textarea>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold mb-1">Nuevo Estado</label>
+                  <select name="estado" class="form-select form-select-sm">
+                    <option value="EN_PROCESO" th:selected="${rec.estado == 'EN_PROCESO'}">EN_PROCESO</option>
+                    <option value="RESUELTO" th:selected="${rec.estado == 'RESUELTO' or rec.estado == 'NUEVO'}">RESUELTO</option>
+                  </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                  <button type="submit" class="btn btn-sm btn-ajt-primary rounded-pill px-3">Guardar Respuesta</button>
+                </div>
+              </form>
+            </div>
           </div>
 
           <div th:if="${#lists.isEmpty(reclamaciones)}" class="card card-ajt border-0 bg-white p-5 text-center text-muted">

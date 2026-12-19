@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Proyecto: material local que no va al repositorio ###
+capturas/
+informe/
+REVISION_FINAL.md
+uploads/comprobantes/*
+!uploads/comprobantes/.gitkeep

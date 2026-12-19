@@ -1,0 +1,16 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+  <footer class="mt-auto bg-ajt-dark text-white pt-4 pb-3">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-light opacity-75">
+        <div>&copy; 2026 <strong>Viajes AJT S.A.C.</strong> — Vista generada con JSP + JSTL + Servlet + JDBC</div>
+        <div class="d-flex gap-3">
+          <a href="${pageContext.request.contextPath}/paquetes" class="text-warning text-decoration-none">Catálogo principal</a>
+          <a href="${pageContext.request.contextPath}/jsp/paquetes" class="text-light text-decoration-none">Paquetes (JSP)</a>
+          <a href="${pageContext.request.contextPath}/jsp/ciudades" class="text-light text-decoration-none">Ciudades (JSP)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

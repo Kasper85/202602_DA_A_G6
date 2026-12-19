@@ -17,55 +17,64 @@
         <div class="card card-ajt border-0">
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
+              <table class="table table-sm table-hover align-middle mb-0 small">
                 <thead class="table-light">
                   <tr>
                     <th class="ps-3">Reserva</th>
                     <th>Cliente</th>
-                    <th>Método / Operación</th>
+                    <th>Método / Op.</th>
                     <th>Monto</th>
-                    <th>Comprobante</th>
+                    <th class="text-center">Comp.</th>
                     <th>Estado</th>
                     <th class="text-end pe-3">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr th:each="pg : ${pagos}">
-                    <td class="ps-3">
+                    <td class="ps-3 text-nowrap">
                       <a th:href="@{/admin/reservas/{codigo}(codigo=${pg.reserva.codigo})}" class="fw-bold text-ajt-primary text-decoration-none"
                          th:text="${pg.reserva.codigo}">AJT-100001</a>
-                      <div class="small text-muted" th:text="${@fmt.fechaHora(pg.fechaPago)}">15/12/2026</div>
+                      <div class="text-muted" style="font-size: 0.75rem;" th:text="${@fmt.fechaHora(pg.fechaPago)}">15/12/2026</div>
                     </td>
-                    <td th:text="${pg.reserva.usuario.persona.nombreCompleto}">Juan Pérez</td>
-                    <td class="small">
-                      <strong th:text="${pg.metodo}">YAPE</strong><br>
-                      <span class="text-muted" th:text="${pg.numeroOperacion}">123456</span>
-                    </td>
-                    <td class="fw-bold" th:text="${@fmt.moneda(pg.monto)}">S/ 1,250.00</td>
                     <td>
-                      <a th:href="@{/pagos/comprobante/{id}(id=${pg.idPago})}" target="_blank" class="btn btn-sm btn-outline-secondary">
-                        <i class="bi bi-file-earmark-image me-1"></i> Ver
+                      <div class="text-truncate" style="max-width: 115px;"
+                           th:title="${pg.reserva.usuario.persona.nombreCompleto}"
+                           th:text="${pg.reserva.usuario.persona.nombreCompleto}">Juan Pérez</div>
+                    </td>
+                    <td class="text-nowrap">
+                      <strong th:text="${pg.metodo}">YAPE</strong><br>
+                      <span class="text-muted" style="font-size: 0.75rem;" th:text="${pg.numeroOperacion}">123456</span>
+                    </td>
+                    <td class="fw-bold text-nowrap" th:text="${@fmt.moneda(pg.monto)}">S/ 1,250.00</td>
+                    <td class="text-center">
+                      <a th:href="@{/pagos/comprobante/{id}(id=${pg.idPago})}" target="_blank"
+                         class="btn btn-sm btn-outline-secondary px-2 py-1" title="Ver comprobante">
+                        <i class="bi bi-file-earmark-image"></i>
                       </a>
                     </td>
-                    <td>
+                    <td style="max-width: 165px;">
                       <span class="badge rounded-pill"
                             th:classappend="${pg.estado.name() == 'VALIDADO' ? 'bg-success' : (pg.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' : 'bg-danger')}"
                             th:text="${pg.estado}">PENDIENTE</span>
-                      <div class="small text-danger mt-1" th:if="${pg.motivoRechazo != null}" th:text="${pg.motivoRechazo}"></div>
+                      <div class="text-danger mt-1" style="font-size: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
+                           th:if="${pg.motivoRechazo != null}"
+                           th:title="${pg.motivoRechazo}"
+                           th:text="${pg.motivoRechazo}"></div>
                     </td>
-                    <td class="text-end pe-3">
-                      <div th:if="${pg.estado.name() == 'PENDIENTE'}" class="d-flex flex-column gap-1 align-items-end">
-                        <form th:action="@{/admin/pagos/{id}/validar(id=${pg.idPago})}" method="post">
-                          <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
-                            <i class="bi bi-check-lg me-1"></i> Validar
+                    <td class="text-end pe-3 text-nowrap">
+                      <div th:if="${pg.estado.name() == 'PENDIENTE'}" class="d-inline-flex gap-1 align-items-center">
+                        <form th:action="@{/admin/pagos/{id}/validar(id=${pg.idPago})}" method="post" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-success rounded-pill px-2 py-1" title="Validar pago">
+                            <i class="bi bi-check-lg"></i> Validar
                           </button>
                         </form>
-                        <form th:action="@{/admin/pagos/{id}/rechazar(id=${pg.idPago})}" method="post" class="d-flex gap-1">
-                          <input type="text" name="motivoRechazo" class="form-control form-control-sm" placeholder="Motivo rechazo..." required style="max-width: 150px;">
-                          <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
-                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" title="Rechazar pago"
+                                data-bs-toggle="modal" data-bs-target="#modalRechazarPago"
+                                th:attr="data-pago-id=${pg.idPago}, data-reserva=${pg.reserva.codigo}, data-operacion=${pg.numeroOperacion}">
+                          <i class="bi bi-x-lg"></i> Rechazar
+                        </button>
                       </div>
-                      <span th:if="${pg.estado.name() != 'PENDIENTE'}" class="small text-muted">Resuelto</span>
+                      <span th:if="${pg.estado.name() != 'PENDIENTE'}" class="text-muted">Resuelto</span>
                     </td>
                   </tr>
                 </tbody>
@@ -76,7 +85,50 @@
       </div>
     </main>
   </div>
+
+  <!-- Modal Rechazar Pago -->
+  <div class="modal fade" id="modalRechazarPago" tabindex="-1" aria-labelledby="modalRechazarPagoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <form id="formRechazarPago" method="post">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title fw-bold" id="modalRechazarPagoLabel">
+              <i class="bi bi-x-circle me-1"></i> Rechazar Pago
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-muted mb-2">
+              Reserva <strong id="rechazoReservaCodigo">AJT</strong> · Operación <strong id="rechazoOperacion">OP</strong>
+            </p>
+            <label for="motivoRechazoInput" class="form-label fw-semibold small">Motivo del rechazo</label>
+            <textarea id="motivoRechazoInput" name="motivoRechazo" class="form-control" rows="3"
+                      placeholder="Ej. Comprobante ilegible o monto no coincide con la reserva." required></textarea>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger rounded-pill px-4">Confirmar Rechazo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      var modal = document.getElementById('modalRechazarPago');
+      if (!modal) return;
+      modal.addEventListener('show.bs.modal', function (event) {
+        var btn = event.relatedTarget;
+        var id = btn.getAttribute('data-pago-id');
+        document.getElementById('rechazoReservaCodigo').textContent = btn.getAttribute('data-reserva') || '';
+        document.getElementById('rechazoOperacion').textContent = btn.getAttribute('data-operacion') || '';
+        document.getElementById('formRechazarPago').action = '/admin/pagos/' + id + '/rechazar';
+        document.getElementById('motivoRechazoInput').value = '';
+      });
+    })();
+  </script>
 </body>
 </html>

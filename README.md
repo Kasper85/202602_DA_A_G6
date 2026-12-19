@@ -1,54 +1,106 @@
-# Viajes AJT — Guía de Ejecución y Sustentación
+# Viajes AJT
 
-Aplicación web transaccional de reservas y ventas turísticas desarrollada con **Spring Boot 4.2.0**, **Thymeleaf**, **Spring Data JPA (Hibernate)**, **JDBC (`PreparedStatement`)** y **SQL Server Express 2022**.
+Aplicación web para una agencia de viajes: catálogo de paquetes turísticos, reservas con pasajeros, pagos con comprobante validados por un administrador, libro de reclamaciones, panel de indicadores y reportes en Excel y PDF.
 
----
+Producto final del curso *Desarrollo de Aplicaciones* (Escuela de Ingeniería de Sistemas, Universidad Señor de Sipán, 2026-II). Grupo 6.
 
-## 1. Requisitos del entorno
-- **JDK:** 17 o superior (probado con JDK 23, `java.version=17` en `pom.xml`)
-- **Maven:** 3.9+ (o Maven integrado de NetBeans 25)
-- **Base de datos:** SQL Server Express 2022 (`localhost\SQLEXPRESS`)
+## Funcionalidades
 
----
+**Cliente**
+- Registro e inicio de sesión (contraseñas cifradas con BCrypt).
+- Catálogo con filtros por texto, destino, ámbito, fecha y precio.
+- Carrito y reserva con varios paquetes y registro de pasajeros. Los menores de 2 años pagan 0 % en viajes nacionales y 70 % en internacionales.
+- Pago por Yape, Plin o transferencia, adjuntando el comprobante (JPG, PNG o PDF, máximo 5 MB).
+- Historial de viajes, libro de reclamaciones y notificaciones por correo.
 
-## 2. Preparación de la base de datos
-1. Ejecutar el esquema oficial en SSMS o `sqlcmd` (crea la BD `viajes_ajt` y sus 14 tablas):
+**Administrador**
+- Mantenimiento de ciudades, transportes, hospedajes y paquetes (con su itinerario).
+- Validación o rechazo de pagos; al validar se descuentan los cupos con bloqueo pesimista.
+- Respuesta a reclamaciones, gestión de usuarios y restablecimiento de contraseñas.
+- Panel de indicadores y 5 reportes exportables a Excel y PDF.
+
+**Reglas de negocio**
+- Una reserva sin pago válido expira a las 48 horas (tarea programada).
+- Importes en soles (S/), códigos `AJT-XXXXXX` para reservas y `REC-XXXXXX` para reclamaciones.
+- Los parámetros de negocio están en `application.properties` (`viajesajt.*`), no en el código.
+
+## Tecnologías
+
+Spring Boot 4.2.0 · Java 17 · Spring MVC · Thymeleaf · JSP + JSTL + Servlets · Spring Data JPA (Hibernate) · JDBC con `PreparedStatement` · SQL Server 2022 Express · Bootstrap 5 · Apache POI · OpenHTMLtoPDF · Maven.
+
+## Requisitos
+
+- JDK 17 o superior.
+- Maven 3.9 o superior.
+- SQL Server 2022 Express con la instancia `localhost\SQLEXPRESS` y el usuario `sa`.
+
+## Puesta en marcha
+
+1. **Crear la base de datos** (crea `viajes_ajt` con sus 14 tablas). El script empieza con `DROP DATABASE`: ejecútelo solo cuando quiera una base limpia.
+
    ```powershell
-   sqlcmd -S "localhost\SQLEXPRESS" -U sa -P dba -i viajes_ajt_sqlexpress.sql
+   sqlcmd -S "localhost\SQLEXPRESS" -U sa -P dba -i db\viajes_ajt_sqlexpress.sql
    ```
-2. Cargar los datos semilla de desarrollo (idempotente):
+
+2. **Cargar los datos de prueba** (se puede repetir sin duplicar datos).
+
    ```powershell
-   sqlcmd -S "localhost\SQLEXPRESS" -U sa -P dba -f 65001 -i ViajesAJT\db\seed_dev.sql
+   sqlcmd -S "localhost\SQLEXPRESS" -U sa -P dba -f 65001 -i db\seed_dev.sql
    ```
 
----
+3. **Iniciar la aplicación**.
 
-## 3. Cómo ejecutar la aplicación
-- **Desde NetBeans:** Abrir el proyecto `ViajesAJT/` y presionar **Run**.
-- **Desde consola (PowerShell):**
-  ```powershell
-  & "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" -f ViajesAJT\pom.xml spring-boot:run
-  ```
-- Abrir en el navegador: **http://localhost:8080/**
+   ```powershell
+   mvn spring-boot:run
+   ```
 
----
+4. Abrir <http://localhost:8080/>.
 
-## 4. Cuentas de prueba (desarrollo)
+La conexión a la base está en `src/main/resources/application.properties` (usuario y clave de desarrollo; cámbielos fuera de un entorno local). Los comprobantes de pago se guardan en `uploads/comprobantes/`, que no se sube al repositorio.
+
+### Cuentas de prueba (solo desarrollo)
+
 | Rol | Correo | Contraseña |
 |---|---|---|
-| ADMINISTRADOR | `admin@viajesajt.pe` | `admin123` |
-| CLIENTE | `cliente@viajesajt.pe` | `cliente123` |
+| Administrador | `admin@viajesajt.pe` | `admin123` |
+| Cliente | `cliente@viajesajt.pe` | `cliente123` |
 
----
+## Estructura del proyecto
 
-## 5. Checklist de sustentación (Matriz "Core del Profesor")
-| Concepto | Sesión | Dónde demostrarlo |
-|---|---|---|
-| **C1 · POO (Herencia + Polimorfismo)** | 1 | `entity/Prestador.java` (`@MappedSuperclass` abstracto), `Transporte.java`, `Hospedaje.java` (`obtenerResumenPrestador()`), visible en `/admin/transportes`, `/admin/hospedajes` y `/paquetes/{id}` |
-| **C2 · JDBC + Capas (`PreparedStatement`)** | 4, 6 | `dao/Conexion.java` (`DataSource`), `dao/ReclamacionDAO.java`, `dao/DashboardDAO.java`, `dao/CiudadDAO.java`, `dto/ReclamacionDTO.java`, `dto/DashboardKpiDTO.java` |
-| **C3 · Servlets** | 7 | `servlet/CiudadServlet.java` (`@WebServlet("/servlet/ciudades")`) + `@ServletComponentScan` en `ViajesAjtApplication.java` |
-| **C4 · HTML / Formularios** | 2, 3 | `templates/pagos_nuevo.html` (`radio`, `file`), `templates/reclamaciones.html` (`radio`, `select`), `templates/ciudades.html` (`th:object`/`th:field`, tablas) |
-| **C5 · JSP** | 10 | Reemplazado por Thymeleaf (sesión 13) |
-| **C6 · JPA + JPQL + Transacciones** | 11 | 14 `@Entity` en `entity/`, `@NamedQuery` en `Ciudad.java`, `@Query` JPQL en `repository/`, `@Transactional` + `@Lock(PESSIMISTIC_WRITE)` en `PaqueteRepository`, `ReservaService`, `PagoService` |
-| **C7 · Spring Boot** | 13 | Capas `controller → service → repository/dao`, `@Slf4j`, `messages.properties` (`#{...}`), `application.properties` (`viajesajt.*`), `AuthInterceptor` |
-| **C8 · Maven** | 13 | `ViajesAJT/pom.xml` (solo `spring-boot-starter-validation` y `spring-security-crypto` añadidos) |
+```
+db/                       Script de la base de datos y datos de prueba
+src/main/java/com/example/viajesajt/
+  controller/             Controladores Spring MVC (sin lógica de negocio)
+  service/                Lógica de negocio y transacciones
+  repository/             Repositorios JPA (JPQL)
+  entity/                 Entidades JPA y enumeraciones
+  dao/, dto/              Acceso JDBC con PreparedStatement
+  servlet/                Servlets (/servlet/ciudades, /jsp/paquetes, /jsp/ciudades)
+  config/                 Interceptor de sesión y roles, configuración MVC
+  component/              Tareas programadas
+  util/                   Códigos y formato de importes
+src/main/resources/       Plantillas Thymeleaf, estáticos y configuración
+src/main/webapp/WEB-INF/  Vistas JSP del módulo clásico
+```
+
+Flujo de las capas: `controller → service → repository` (JPA) o `service → dao` (JDBC). Un controlador nunca llama a un repositorio directamente.
+
+## Rutas útiles
+
+| Ruta | Descripción |
+|---|---|
+| `/` | Portada |
+| `/paquetes` | Catálogo |
+| `/login`, `/registro` | Acceso |
+| `/admin` | Panel de administración (rol ADMINISTRADOR) |
+| `/servlet/ciudades` | Listado de ciudades con Servlet y JDBC |
+| `/jsp/paquetes`, `/jsp/ciudades` | Listados con JSP, JSTL, Servlet y JDBC |
+
+## Equipo
+
+- Bellodas Estrella, Braulio José André
+- Pacharres Barboza, Manuel Enrique
+- Rodríguez Ruiz, Julio César
+- Zapata Sánchez, Javier Armando
+
+Docente: Mg. Vidaurre Flores, Miguel Ángel.

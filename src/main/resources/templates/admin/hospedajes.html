@@ -7,94 +7,97 @@
 
     <main class="flex-grow-1 p-3 p-md-4">
       <div class="container-fluid">
-        <div class="mb-4">
-          <h1 class="h3 fw-bold text-ajt-primary mb-1">Gestión de Hospedajes</h1>
-          <p class="text-muted small mb-0">Hoteles y alojamientos asociados (herencia de Prestador)</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-1">Gestión de Hospedajes</h1>
+            <p class="text-muted small mb-0">Hoteles y alojamientos asociados a los paquetes</p>
+          </div>
+          <button class="btn btn-sm btn-ajt-primary rounded-pill px-3" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#panelFormHospedaje" th:attr="aria-expanded=${hospedaje.idHospedaje != null}">
+            <i class="bi bi-plus-circle me-1"></i> <span th:text="${hospedaje.idHospedaje != null ? 'Editando Hospedaje' : 'Nuevo Hospedaje'}">Nuevo Hospedaje</span>
+          </button>
         </div>
 
         <div th:replace="~{fragments/alertas :: alertas}"></div>
 
-        <div class="row g-4">
-          <div class="col-lg-4">
-            <div class="card card-ajt border-0">
-              <div class="card-header bg-white border-bottom py-3">
-                <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${hospedaje.idHospedaje != null ? 'Editar Hospedaje' : 'Nuevo Hospedaje'}">Nuevo</h2>
-              </div>
-              <div class="card-body">
-                <form th:action="@{/admin/hospedajes/guardar}" th:object="${hospedaje}" method="post">
-                  <input type="hidden" th:field="*{idHospedaje}">
-                  <input type="hidden" th:field="*{activo}">
-
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Ciudad</label>
-                    <select name="idCiudad" class="form-select" required>
-                      <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
-                              th:text="${c.nombre + ' (' + c.pais + ')'}"
-                              th:selected="${hospedaje.ciudad != null and hospedaje.ciudad.idCiudad == c.idCiudad}">Cusco</option>
-                    </select>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Nombre</label>
-                    <input type="text" th:field="*{nombre}" class="form-control" required maxlength="150">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Dirección</label>
-                    <input type="text" th:field="*{direccion}" class="form-control" maxlength="250">
-                  </div>
-                  <div class="row g-2 mb-3">
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Estrellas (1-5)</label>
-                      <input type="number" th:field="*{estrellas}" class="form-control" min="1" max="5">
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Teléfono</label>
-                      <input type="text" th:field="*{telefono}" class="form-control" maxlength="20">
-                    </div>
-                  </div>
-                  <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-ajt-primary rounded-pill px-4 flex-grow-1">Guardar</button>
-                    <a th:if="${hospedaje.idHospedaje != null}" th:href="@{/admin/hospedajes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
-                  </div>
-                </form>
-              </div>
+        <div class="collapse mb-4" id="panelFormHospedaje" th:classappend="${hospedaje.idHospedaje != null ? 'show' : ''}">
+          <div class="card card-ajt border-0">
+            <div class="card-header bg-white border-bottom py-3">
+              <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${hospedaje.idHospedaje != null ? 'Editar Hospedaje' : 'Nuevo Hospedaje'}">Nuevo</h2>
+            </div>
+            <div class="card-body">
+              <form th:action="@{/admin/hospedajes/guardar}" th:object="${hospedaje}" method="post" class="row g-3 align-items-end">
+                <input type="hidden" th:field="*{idHospedaje}">
+                <input type="hidden" th:field="*{activo}">
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold small">Ciudad</label>
+                  <select name="idCiudad" class="form-select" required>
+                    <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
+                            th:text="${c.nombre + ' (' + c.pais + ')'}"
+                            th:selected="${hospedaje.ciudad != null and hospedaje.ciudad.idCiudad == c.idCiudad}">Cusco</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold small">Nombre</label>
+                  <input type="text" th:field="*{nombre}" class="form-control" required maxlength="150">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold small">Dirección</label>
+                  <input type="text" th:field="*{direccion}" class="form-control" maxlength="250">
+                </div>
+                <div class="col-md-1">
+                  <label class="form-label fw-semibold small">Estrellas</label>
+                  <input type="number" th:field="*{estrellas}" class="form-control" min="1" max="5">
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Teléfono</label>
+                  <input type="text" th:field="*{telefono}" class="form-control" maxlength="20">
+                </div>
+                <div class="col-12 d-flex gap-2">
+                  <button type="submit" class="btn btn-ajt-primary rounded-pill px-4">Guardar</button>
+                  <a th:if="${hospedaje.idHospedaje != null}" th:href="@{/admin/hospedajes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
+                </div>
+              </form>
             </div>
           </div>
+        </div>
 
-          <div class="col-lg-8">
-            <div class="card card-ajt border-0">
-              <div class="card-body p-0">
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th class="ps-3">ID</th>
-                        <th>Resumen (Polimorfismo Prestador)</th>
-                        <th>Dirección</th>
-                        <th>Estado</th>
-                        <th class="text-end pe-3">Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr th:each="h : ${hospedajes}">
-                        <td class="ps-3 text-muted" th:text="${h.idHospedaje}">1</td>
-                        <td class="fw-semibold" th:text="${h.obtenerResumenPrestador()}">Hospedaje</td>
-                        <td class="small text-muted" th:text="${h.direccion != null ? h.direccion : '—'}">—</td>
-                        <td>
-                          <span class="badge rounded-pill" th:classappend="${h.activo ? 'bg-success' : 'bg-secondary'}"
-                                th:text="${h.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
-                        </td>
-                        <td class="text-end pe-3 text-nowrap">
-                          <a th:href="@{/admin/hospedajes/editar/{id}(id=${h.idHospedaje})}" class="btn btn-sm btn-outline-primary me-1">Editar</a>
-                          <form th:action="@{/admin/hospedajes/{id}/toggle(id=${h.idHospedaje})}" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm" th:classappend="${h.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
-                                    th:text="${h.activo ? 'Desactivar' : 'Activar'}">Toggle</button>
-                          </form>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+        <div class="card card-ajt border-0">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Hospedaje</th>
+                    <th>Dirección</th>
+                    <th>Estado</th>
+                    <th class="text-end pe-3">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="h : ${hospedajes}">
+                    <td class="ps-3 text-muted" th:text="${h.idHospedaje}">1</td>
+                    <td>
+                      <div class="fw-semibold" th:text="${h.nombre}">Hotel Monasterio Cusco</div>
+                      <span class="badge bg-warning text-dark rounded-pill me-1" th:if="${h.estrellas != null}" th:text="${h.estrellas + '★'}">5★</span>
+                      <span class="badge bg-primary bg-opacity-10 text-ajt-primary rounded-pill" th:text="${h.ciudad.nombre}">Cusco</span>
+                    </td>
+                    <td class="small text-muted" th:text="${h.direccion != null ? h.direccion : '—'}">—</td>
+                    <td>
+                      <span class="badge rounded-pill" th:classappend="${h.activo ? 'bg-success' : 'bg-secondary'}"
+                            th:text="${h.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
+                    </td>
+                    <td class="text-end pe-3 text-nowrap">
+                      <a th:href="@{/admin/hospedajes/editar/{id}(id=${h.idHospedaje})}" class="btn btn-sm btn-outline-primary me-1">Editar</a>
+                      <form th:action="@{/admin/hospedajes/{id}/toggle(id=${h.idHospedaje})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm" th:classappend="${h.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                th:text="${h.activo ? 'Desactivar' : 'Activar'}">Toggle</button>
+                      </form>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

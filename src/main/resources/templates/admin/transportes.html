@@ -7,82 +7,86 @@
 
     <main class="flex-grow-1 p-3 p-md-4">
       <div class="container-fluid">
-        <div class="mb-4">
-          <h1 class="h3 fw-bold text-ajt-primary mb-1">Gestión de Transportes</h1>
-          <p class="text-muted small mb-0">Empresas aéreas, terrestres y fluviales (herencia de Prestador)</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h3 fw-bold text-ajt-primary mb-1">Gestión de Transportes</h1>
+            <p class="text-muted small mb-0">Empresas aéreas, terrestres y fluviales autorizadas</p>
+          </div>
+          <button class="btn btn-sm btn-ajt-primary rounded-pill px-3" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#panelFormTransporte" th:attr="aria-expanded=${transporte.idTransporte != null}">
+            <i class="bi bi-plus-circle me-1"></i> <span th:text="${transporte.idTransporte != null ? 'Editando Transporte' : 'Nuevo Transporte'}">Nuevo Transporte</span>
+          </button>
         </div>
 
         <div th:replace="~{fragments/alertas :: alertas}"></div>
 
-        <div class="row g-4">
-          <div class="col-lg-4">
-            <div class="card card-ajt border-0">
-              <div class="card-header bg-white border-bottom py-3">
-                <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${transporte.idTransporte != null ? 'Editar Transporte' : 'Nuevo Transporte'}">Nuevo</h2>
-              </div>
-              <div class="card-body">
-                <form th:action="@{/admin/transportes/guardar}" th:object="${transporte}" method="post">
-                  <input type="hidden" th:field="*{idTransporte}">
-                  <input type="hidden" th:field="*{activo}">
-
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Nombre</label>
-                    <input type="text" th:field="*{nombre}" class="form-control" required maxlength="120">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Tipo</label>
-                    <select th:field="*{tipo}" class="form-select" required>
-                      <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}">AEREO</option>
-                    </select>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Teléfono</label>
-                    <input type="text" th:field="*{telefono}" class="form-control" maxlength="20">
-                  </div>
-                  <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-ajt-primary rounded-pill px-4 flex-grow-1">Guardar</button>
-                    <a th:if="${transporte.idTransporte != null}" th:href="@{/admin/transportes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
-                  </div>
-                </form>
-              </div>
+        <div class="collapse mb-4" id="panelFormTransporte" th:classappend="${transporte.idTransporte != null ? 'show' : ''}">
+          <div class="card card-ajt border-0">
+            <div class="card-header bg-white border-bottom py-3">
+              <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${transporte.idTransporte != null ? 'Editar Transporte' : 'Nuevo Transporte'}">Nuevo</h2>
+            </div>
+            <div class="card-body">
+              <form th:action="@{/admin/transportes/guardar}" th:object="${transporte}" method="post" class="row g-3 align-items-end">
+                <input type="hidden" th:field="*{idTransporte}">
+                <input type="hidden" th:field="*{activo}">
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold small">Nombre</label>
+                  <input type="text" th:field="*{nombre}" class="form-control" required maxlength="120">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold small">Tipo</label>
+                  <select th:field="*{tipo}" class="form-select" required>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}">AEREO</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold small">Teléfono</label>
+                  <input type="text" th:field="*{telefono}" class="form-control" maxlength="20">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                  <button type="submit" class="btn btn-ajt-primary rounded-pill px-4 flex-grow-1">Guardar</button>
+                  <a th:if="${transporte.idTransporte != null}" th:href="@{/admin/transportes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
+                </div>
+              </form>
             </div>
           </div>
+        </div>
 
-          <div class="col-lg-8">
-            <div class="card card-ajt border-0">
-              <div class="card-body p-0">
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th class="ps-3">ID</th>
-                        <th>Resumen (Polimorfismo Prestador)</th>
-                        <th>Teléfono</th>
-                        <th>Estado</th>
-                        <th class="text-end pe-3">Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr th:each="t : ${transportes}">
-                        <td class="ps-3 text-muted" th:text="${t.idTransporte}">1</td>
-                        <td class="fw-semibold" th:text="${t.obtenerResumenPrestador()}">Transporte</td>
-                        <td th:text="${t.telefono != null ? t.telefono : '—'}">—</td>
-                        <td>
-                          <span class="badge rounded-pill" th:classappend="${t.activo ? 'bg-success' : 'bg-secondary'}"
-                                th:text="${t.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
-                        </td>
-                        <td class="text-end pe-3 text-nowrap">
-                          <a th:href="@{/admin/transportes/editar/{id}(id=${t.idTransporte})}" class="btn btn-sm btn-outline-primary me-1">Editar</a>
-                          <form th:action="@{/admin/transportes/{id}/toggle(id=${t.idTransporte})}" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm" th:classappend="${t.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
-                                    th:text="${t.activo ? 'Desactivar' : 'Activar'}">Toggle</button>
-                          </form>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+        <div class="card card-ajt border-0">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Transporte</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th class="text-end pe-3">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="t : ${transportes}">
+                    <td class="ps-3 text-muted" th:text="${t.idTransporte}">1</td>
+                    <td>
+                      <span class="fw-semibold me-2" th:text="${t.nombre}">LATAM Airlines</span>
+                      <span class="badge bg-info bg-opacity-25 text-dark rounded-pill" th:text="${t.tipo}">AEREO</span>
+                    </td>
+                    <td th:text="${t.telefono != null ? t.telefono : '—'}">—</td>
+                    <td>
+                      <span class="badge rounded-pill" th:classappend="${t.activo ? 'bg-success' : 'bg-secondary'}"
+                            th:text="${t.activo ? 'ACTIVO' : 'INACTIVO'}">ACTIVO</span>
+                    </td>
+                    <td class="text-end pe-3 text-nowrap">
+                      <a th:href="@{/admin/transportes/editar/{id}(id=${t.idTransporte})}" class="btn btn-sm btn-outline-primary me-1">Editar</a>
+                      <form th:action="@{/admin/transportes/{id}/toggle(id=${t.idTransporte})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm" th:classappend="${t.activo ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                th:text="${t.activo ? 'Desactivar' : 'Activar'}">Toggle</button>
+                      </form>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

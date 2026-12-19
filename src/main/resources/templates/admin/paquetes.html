@@ -14,99 +14,96 @@
 
         <div th:replace="~{fragments/alertas :: alertas}"></div>
 
-        <a class="btn btn-sm btn-outline-primary mb-3" th:href="@{/admin/ciudades}">Gestionar destinos</a>
-        <div class="row g-4">
-          <div class="col-xl-5 col-xxl-4">
-            <div class="card card-ajt border-0">
-              <div class="card-header bg-white border-bottom py-3">
-                <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${paquete.idPaquete != null ? 'Editar Paquete' : 'Nuevo Paquete'}">Nuevo</h2>
-              </div>
-              <div class="card-body">
-                <form id="formPaquete" th:action="@{/admin/paquetes/guardar}" th:object="${paquete}" method="post">
-                  <input type="hidden" th:field="*{idPaquete}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-ajt-primary rounded-pill px-3" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelFormPaquete" th:attr="aria-expanded=${paquete.idPaquete != null}">
+              <i class="bi bi-plus-circle me-1"></i> <span th:text="${paquete.idPaquete != null ? 'Editando Paquete' : 'Nuevo Paquete'}">Nuevo Paquete</span>
+            </button>
+            <a class="btn btn-sm btn-outline-primary rounded-pill px-3" th:href="@{/admin/ciudades}">Gestionar destinos</a>
+          </div>
+        </div>
 
-                  <div class="mb-2">
-                    <label class="form-label fw-semibold small">Nombre del Paquete</label>
-                    <input type="text" th:field="*{nombre}" class="form-control" required maxlength="150">
-                  </div>
-                  <div class="mb-2">
-                    <label for="campo-1" class="form-label fw-semibold small">Ciudad Destino</label>
-                    <select id="campo-1" name="idCiudadDestino" class="form-select" required>
-                      <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
-                              th:text="${c.nombre + ' (' + c.pais + ')'}"
-                              th:selected="${paquete.ciudadDestino != null and paquete.ciudadDestino.idCiudad == c.idCiudad}">Cusco</option>
-                    </select>
-                  </div>
-                  <div class="row g-2 mb-2">
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Ámbito</label>
-                      <select th:field="*{ambito}" class="form-select" required>
-                        <option th:each="a : ${ambitos}" th:value="${a}" th:text="${a}">NACIONAL</option>
-                      </select>
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Estado</label>
-                      <select th:field="*{estado}" class="form-select" required>
-                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}">DISPONIBLE</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="row g-2 mb-2">
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Fecha Salida</label>
-                      <input type="date" th:field="*{fechaSalida}" class="form-control" required>
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label fw-semibold small">Fecha Retorno</label>
-                      <input type="date" th:field="*{fechaRetorno}" class="form-control" required>
-                    </div>
-                  </div>
-                  <div class="row g-2 mb-2">
-                    <div class="col-4">
-                      <label class="form-label fw-semibold small">Precio (S/)</label>
-                      <input type="number" th:field="*{precio}" class="form-control" step="0.01" min="0.01" required>
-                    </div>
-                    <div class="col-4">
-                      <label class="form-label fw-semibold small">Cupo Total</label>
-                      <input type="number" th:field="*{cupoTotal}" class="form-control" min="1" required>
-                    </div>
-                    <div class="col-4">
-                      <label class="form-label fw-semibold small">Disponibles</label>
-                      <input type="number" th:field="*{cuposDisponibles}" class="form-control" min="0" required>
-                    </div>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold small">Descripción</label>
-                    <textarea th:field="*{descripcion}" class="form-control" rows="3"></textarea>
-                  </div>
-                  <div class="mb-3">
-                    <label for="imagenUrl" class="form-label fw-semibold small">Imagen del paquete</label>
-                    <input type="text" id="imagenUrl" th:field="*{imagenUrl}" class="form-control" maxlength="500"
-                           list="imagenesDisponibles" placeholder="assets/img/destinos/cusco.jpg">
-                    <datalist id="imagenesDisponibles">
-                      <option value="assets/img/destinos/cusco.jpg"></option>
-                      <option value="assets/img/destinos/cusco-2.jpg"></option>
-                      <option value="assets/img/destinos/cancun.jpg"></option>
-                      <option value="assets/img/destinos/cancun-2.jpg"></option>
-                      <option value="assets/img/destinos/arequipa.jpg"></option>
-                      <option value="assets/img/destinos/arequipa-2.jpg"></option>
-                      <option value="assets/img/destinos/iquitos.jpg"></option>
-                      <option value="assets/img/destinos/iquitos-2.jpg"></option>
-                      <option value="assets/img/destinos/buenos-aires.jpg"></option>
-                      <option value="assets/img/destinos/buenos-aires-2.jpg"></option>
-                    </datalist>
-                    <div class="form-text">Ruta dentro de assets/img (jpg, jpeg, png o webp). Si la dejas vacía, se usa la foto del destino o una genérica.</div>
-                  </div>
-                  <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-ajt-primary rounded-pill px-4 flex-grow-1" th:text="${paquete.idPaquete == null ? 'Guardar y añadir servicios' : 'Guardar cambios'}">Guardar</button>
-                    <a th:if="${paquete.idPaquete != null}" th:href="@{/admin/paquetes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
-                  </div>
-                </form>
-              </div>
+        <div class="collapse mb-4" id="panelFormPaquete" th:classappend="${paquete.idPaquete != null ? 'show' : ''}">
+          <div class="card card-ajt border-0">
+            <div class="card-header bg-white border-bottom py-3">
+              <h2 class="h6 fw-bold mb-0 text-ajt-primary" th:text="${paquete.idPaquete != null ? 'Editar Paquete' : 'Nuevo Paquete'}">Nuevo</h2>
+            </div>
+            <div class="card-body">
+              <form id="formPaquete" th:action="@{/admin/paquetes/guardar}" th:object="${paquete}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{idPaquete}">
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold small">Nombre del Paquete</label>
+                  <input type="text" th:field="*{nombre}" class="form-control" required maxlength="150">
+                </div>
+                <div class="col-md-4">
+                  <label for="campo-1" class="form-label fw-semibold small">Ciudad Destino</label>
+                  <select id="campo-1" name="idCiudadDestino" class="form-select" required>
+                    <option th:each="c : ${ciudades}" th:value="${c.idCiudad}"
+                            th:text="${c.nombre + ' (' + c.pais + ')'}"
+                            th:selected="${paquete.ciudadDestino != null and paquete.ciudadDestino.idCiudad == c.idCiudad}">Cusco</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Ámbito</label>
+                  <select th:field="*{ambito}" class="form-select" required>
+                    <option th:each="a : ${ambitos}" th:value="${a}" th:text="${a}">NACIONAL</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Estado</label>
+                  <select th:field="*{estado}" class="form-select" required>
+                    <option th:each="e : ${estados}" th:value="${e}" th:text="${e}">DISPONIBLE</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Fecha Salida</label>
+                  <input type="date" th:field="*{fechaSalida}" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Fecha Retorno</label>
+                  <input type="date" th:field="*{fechaRetorno}" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Precio (S/)</label>
+                  <input type="number" th:field="*{precio}" class="form-control" step="0.01" min="0.01" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Cupo Total</label>
+                  <input type="number" th:field="*{cupoTotal}" class="form-control" min="1" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold small">Disponibles</label>
+                  <input type="number" th:field="*{cuposDisponibles}" class="form-control" min="0" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Descripción</label>
+                  <textarea th:field="*{descripcion}" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label for="imagenUrl" class="form-label fw-semibold small">Imagen del paquete</label>
+                  <input type="text" id="imagenUrl" th:field="*{imagenUrl}" class="form-control" maxlength="500"
+                         list="imagenesDisponibles" placeholder="assets/img/paquetes/cusco-imperial.jpg">
+                  <datalist id="imagenesDisponibles">
+                    <option value="assets/img/paquetes/cusco-imperial.jpg"></option>
+                    <option value="assets/img/paquetes/cancun-caribe.jpg"></option>
+                    <option value="assets/img/paquetes/arequipa-colca.jpg"></option>
+                    <option value="assets/img/paquetes/iquitos-amazonas.jpg"></option>
+                    <option value="assets/img/paquetes/buenos-aires-tango.jpg"></option>
+                    <option value="assets/img/paquetes/cusco-semana-santa.jpg"></option>
+                  </datalist>
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-ajt-primary rounded-pill px-4" th:text="${paquete.idPaquete == null ? 'Guardar y añadir servicios' : 'Guardar cambios'}">Guardar</button>
+                  <a th:if="${paquete.idPaquete != null}" th:href="@{/admin/paquetes}" class="btn btn-outline-secondary rounded-pill px-3">Cancelar</a>
+                </div>
+              </form>
             </div>
           </div>
+        </div>
 
-          <div class="col-xl-7 col-xxl-8">
+        <div class="row g-4">
+          <div class="col-12">
             <div class="card card-ajt border-0">
               <div class="card-body p-0">
                 <div class="p-3 border-bottom">
@@ -126,11 +123,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr th:each="p : ${paquetes}" th:with="portada=${@galeria.fotos(p)[0]}">
+                      <tr th:each="p : ${paquetes}">
                         <td class="ps-3">
                           <div class="d-flex align-items-center gap-2">
-                            <img th:src="@{'/' + ${portada}}" alt="" width="56" height="42"
-                                 class="rounded flex-shrink-0" style="object-fit: cover;">
+                            <img th:src="@{'/' + ${p.imagenUrl != null and !#strings.isEmpty(p.imagenUrl) ? p.imagenUrl : 'assets/img/package-placeholder.svg'}}"
+                                 alt="" width="56" height="42"
+                                 class="rounded flex-shrink-0"
+                                 style="width: 56px; height: 42px; object-fit: cover; background-color: #e2e8f0;">
                             <div>
                               <div class="fw-semibold" th:text="${p.nombre}">Cusco</div>
                               <span class="badge bg-primary bg-opacity-10 text-ajt-primary" th:text="${p.ambito}">NACIONAL</span>
@@ -141,8 +140,8 @@
                           <div th:text="${p.ciudadDestino.nombre}">Cusco</div>
                           <div class="text-muted" th:text="${@fmt.fecha(p.fechaSalida)}">10/02/2027</div>
                         </td>
-                        <td data-etiqueta="Precio" class="fw-semibold" th:text="${@fmt.moneda(p.precio)}">S/ 1,250.00</td>
-                        <td data-etiqueta="Cupos" th:text="${p.cuposDisponibles + ' / ' + p.cupoTotal}">22 / 25</td>
+                        <td data-etiqueta="Precio" class="fw-semibold text-nowrap" th:text="${@fmt.moneda(p.precio)}">S/ 1,250.00</td>
+                        <td data-etiqueta="Cupos" class="text-nowrap" th:text="${p.cuposDisponibles + ' / ' + p.cupoTotal}">22 / 25</td>
                         <td data-etiqueta="Estado">
                           <span class="badge rounded-pill"
                                 th:classappend="${p.estado.name() == 'DISPONIBLE' ? 'bg-success' : (p.estado.name() == 'AGOTADO' ? 'bg-warning text-dark' : 'bg-secondary')}"
@@ -166,7 +165,7 @@
     </main>
   </div>
   <script th:src="@{/assets/js/jquery-3.7.1.min.js}"></script>
-  <script src="/assets/vendor/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
   <script>
     // Filtra las filas de la tabla mientras se escribe (no consulta al servidor).
     (function () {
